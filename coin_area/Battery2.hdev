@@ -22,15 +22,19 @@
 <l>    smallest_rectangle1(ObjectSelected, RowLeft, ColumnLeft, RowRight, ColumnRight)</l>
 <l>    if (ColumnRight &lt; MinColumnRight)</l>
 <l>        MinColumnRight := ColumnRight</l>
-<l>        MinRowRight := RowRight</l>
+<l>        MinRowRight := (RowRight - RowLeft) / 2 + RowLeft</l>
 <l>    endif</l>
 <l>    if (ColumnLeft &gt; MaxColumnLeft)</l>
 <l>        MaxColumnLeft := ColumnLeft</l>
-<l>        MaxRowLeft := RowLeft</l>
+<l>        MaxRowLeft := (RowRight - RowLeft) / 2 + RowLeft</l>
 <l>    endif</l>
 <l>*    dev_disp_text ('左上角:' + ColumnCenter + ',' + RowCenter + '右边:' + ColumnRight + ',' + RowRight, 'image', RowCenter, ColumnCenter, 'blue', [], [])</l>
 <l>endfor</l>
-<l>disp_cross(WindowHandle, </l>
+<l>stop()</l>
+<l>dev_set_color('green')</l>
+<l>dev_display(Image)</l>
+<l>disp_cross(WindowHandle, MinRowRight, MinColumnRight, 20, 0)</l>
+<l>disp_cross(WindowHandle, MaxRowLeft, MaxColumnLeft, 20, 0)</l>
 <l>* dev_set_color('blue')</l>
 <l>* dev_display(ObjectSelected)</l>
 <c></c>

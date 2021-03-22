@@ -13,7 +13,7 @@
 <c>* 第一个测量对象轮廓线中心点列坐标</c>
 <l>MeasureStartCol := 1070</l>
 <c>* 测量对象角度（90度,弧度）</c>
-<c>//MeasurePhi := 1.57079</c>
+<l>*MeasurePhi := 1.57079</l>
 <l>MeasurePhi := 0</l>
 <c>* 测量对象横轴</c>
 <l>MeasureLength1 := Width - 1200</l>

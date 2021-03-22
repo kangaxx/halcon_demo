@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>* 读取原图</c>
+<l>read_image(Image, 'd:/images/Camera_0_70.jpg')</l>
+<c>* 转化为灰度图</c>
+<l>rgb1_to_gray(Image, GrayImage)</l>
+<l>get_image_size (GrayImage, Width, Height)</l>
+<c>* 增强图像</c>
+<l>emphasize (GrayImage, ImageEmphasize, Width, Height, 1.1)</l>
+<c></c>
+<c>* 获取平均灰度等基本信息</c>
+<l>* gray_closing_rect (Image, ImageClosing, 300, 300)</l>
+<l>gen_rectangle1(rectWhole, 0, 0, Height, Width)</l>
+<l>intensity(rectWhole, ImageEmphasize, Mean, Deviation)</l>
+<c></c>
+<c>* 通过关操作减少一点区域</c>
+<l>gray_closing_rect(ImageEmphasize, ImageClosing, 30, 30)</l>
+<c></c>
+<c>* 二值化切图</c>
+<l>threshold (ImageClosing , Regions, 0, Deviation)</l>
+<c>* 在增强图找到面积最大的连通区域(先做一次gray close否则区域太多)</c>
+<c></c>
+<l>connection(Regions, connectedRegions)</l>
+<l>count_obj(connectedRegions, connectedRegionsNum)</l>
+<c></c>
+<l>maxArea := 0</l>
+<l>maxRegion := connectedRegions</l>
+<l>maxRow := 0</l>
+<l>maxColumn := 0</l>
+<l>for i := 1 to connectedRegionsNum by 1</l>
+<l>    dev_clear_window()</l>
+<l>    select_obj(connectedRegions, selectRegion, i)</l>
+<l>    gen_contour_region_xld(selectRegion, Contours, 'border')</l>
+<l>    dev_display(Image)</l>
+<l>    dev_set_color('blue')</l>
+<l>    dev_display(Contours)</l>
+<l>    stop()</l>
+<c>    *求面积 行列坐标</c>
+<l>    area_center (selectRegion, Area, Row, Column)</l>
+<l>    if (Area &gt; maxArea)</l>
+<l>        maxArea := Area</l>
+<l>        maxRegion := selectRegion</l>
+<l>        maxRow := Row</l>
+<l>        maxColumn := Column</l>
+<l>    endif</l>
+<l>endfor</l>
+<c>* 绘制示意图</c>
+<l>stop()</l>
+<l>dev_display(Image)</l>
+<l>gen_contour_region_xld(maxRegion,Contours, 'border')</l>
+<l>dev_set_color('blue')</l>
+<l>dev_display(Contours)</l>
+<l>dev_disp_text('面积:' + maxArea + ' 坐标 : ' + maxColumn + ',' + maxRow,'window', 'top', 'left', 'blue', [], [])</l>
+<l>stop()</l>
+<c>* 缩小图像</c>
+<c>* 取出涂布区域左column值</c>
+<c>* 查找横向色差跳变点</c>
+<c>* 计算跳变线与涂布区线之间区域的方差</c>
+<c>* 寻找方差最小的区域</c>
+<c>* 确认该区域边界(暂时先计算左边界)</c>
+<c>* 寻找该区域相连左右两侧灰色区域（AT9）</c>
+<c>* 寻找AT9附件的极耳，标定极耳与AT9的交接线中点</c>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

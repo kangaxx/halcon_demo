@@ -73,6 +73,130 @@ void dev_open_window_fit_image(HObject ho_Image, HTuple hv_Row, HTuple hv_Column
 
 #ifndef NO_EXPORT_MAIN
 // Main procedure 
+void actionMeasure()
+{
+
+    // Local iconic variables
+    HObject  ho_Image, ho_ImageClosing, ho_Rectangle;
+    HObject  ho_Regions, ho_ConnectedRegions, ho_SelectedRegions;
+    HObject  ho_ImageClosing2, ho_GrayImage, ho_ImageMedian;
+    HObject  ho_ROI, ho_ImageReduced;
+
+    // Local control variables
+    HTuple  hv_Width, hv_Height, hv_MeasureStartRow;
+    HTuple  hv_MeasureStartCol, hv_MeasurePhi, hv_MeasureLength1;
+    HTuple  hv_MeasureLength2, hv_MeasureStep, hv_FindEdgeNum;
+    HTuple  hv_WindowHandle, hv_MeasureHandle, hv_Index, hv_RowEdgeLeft;
+    HTuple  hv_ColumnEdgeLeft, hv_Amplitude, hv_Distance, hv_RowEdgeRight;
+    HTuple  hv_ColumnEdgeRight, hv_Distance2, hv_Area, hv_Row;
+    HTuple  hv_Column;
+    
+    //for cin >>
+    int tmp;
+
+    ReadImage(&ho_Image, "d:/images/Camera_0_70.jpg");
+    GetImageSize(ho_Image, &hv_Width, &hv_Height);
+    GrayClosingRect(ho_Image, &ho_ImageClosing, 300, 300);
+    //emphasize (Image, ImageEmphasize, Width, Height, 1.1)
+
+    //第一个测量对象轮廓线中心点行坐标
+    hv_MeasureStartRow = 200;
+    //第一个测量对象轮廓线中心点列坐标
+    hv_MeasureStartCol = 1070;
+    //测量对象角度（90度,弧度）
+    //MeasurePhi := 1.57079
+    hv_MeasurePhi = 0;
+    //测量对象横轴
+    hv_MeasureLength1 = hv_Width - 1200;
+    //测量对象纵轴
+    hv_MeasureLength2 = hv_Height;
+    hv_MeasureStep = 5;
+    //寻边个数
+    hv_FindEdgeNum = 1;
+    dev_open_window_fit_image(ho_Image, 0, 0, -1, -1, &hv_WindowHandle);
+    if (HDevWindowStack::IsOpen())
+        SetLineWidth(HDevWindowStack::GetActive(), 2);
+    if (HDevWindowStack::IsOpen())
+        SetDraw(HDevWindowStack::GetActive(), "margin");
+    //插值算法也支持bilinear， bicubic
+    GenMeasureRectangle2(hv_MeasureStartRow, hv_MeasureStartCol, hv_MeasurePhi, hv_MeasureLength1,
+        hv_MeasureLength2, hv_Width, hv_Height, "bicubic", &hv_MeasureHandle);
+    if (HDevWindowStack::IsOpen())
+        DispObj(ho_ImageClosing, HDevWindowStack::GetActive());
+    // stop(...); only in hdevelop
+    {
+        HTuple end_val27 = hv_FindEdgeNum;
+        HTuple step_val27 = 1;
+        for (hv_Index = 0; hv_Index.Continue(end_val27, step_val27); hv_Index += step_val27)
+        {
+            //移动测量对象句柄
+            TranslateMeasure(hv_MeasureHandle, hv_MeasureStartRow, hv_MeasureStartCol + ((2 * hv_MeasureLength1) * hv_Index));
+            //根据测量变量生成Rectangle2（用于可视化，可注释掉）
+            GenRectangle2(&ho_Rectangle, hv_MeasureStartRow, hv_MeasureStartCol + ((2 * hv_MeasureLength1) * hv_Index),
+                hv_MeasurePhi, hv_MeasureLength1, hv_MeasureLength2);
+            if (HDevWindowStack::IsOpen())
+                DispObj(ho_Rectangle, HDevWindowStack::GetActive());
+            //测量
+            MeasurePos(ho_ImageClosing, hv_MeasureHandle, 1, 30, "negative", "first", &hv_RowEdgeLeft,
+                &hv_ColumnEdgeLeft, &hv_Amplitude, &hv_Distance);
+            //显示寻到的边界位置点
+            if (HDevWindowStack::IsOpen())
+                SetColor(HDevWindowStack::GetActive(), "green");
+            DispCross(hv_WindowHandle, hv_RowEdgeLeft, hv_ColumnEdgeLeft, 20, 0);
+            MeasurePos(ho_ImageClosing, hv_MeasureHandle, 1, 30, "positive", "last", &hv_RowEdgeRight,
+                &hv_ColumnEdgeRight, &hv_Amplitude, &hv_Distance);
+            //显示寻到的边界位置点
+            if (HDevWindowStack::IsOpen())
+                SetColor(HDevWindowStack::GetActive(), "green");
+            DispCross(hv_WindowHandle, hv_RowEdgeRight, hv_ColumnEdgeRight, 20, 0);
+            if (HDevWindowStack::IsOpen())
+                SetColor(HDevWindowStack::GetActive(), "red");
+            DistancePp(hv_RowEdgeLeft, hv_ColumnEdgeLeft, hv_RowEdgeRight, hv_ColumnEdgeRight,
+                &hv_Distance);
+            hv_Distance2 = hv_ColumnEdgeRight - hv_ColumnEdgeLeft;
+            if (HDevWindowStack::IsOpen())
+                DispText(HDevWindowStack::GetActive(),//'宽度: '
+                    "\277\355\266\310: " + hv_Distance,
+                    "window", "top", "left", "black", HTuple(), HTuple());
+        }
+    }
+    cin >> tmp;
+    // stop(...); only in hdevelop
+    //关闭测量对象
+    CloseMeasure(hv_MeasureHandle);
+    if (HDevWindowStack::IsOpen())
+        DispObj(ho_ImageClosing, HDevWindowStack::GetActive());
+    // stop(...); only in hdevelop
+    Threshold(ho_ImageClosing, &ho_Regions, 0, 150);
+    Connection(ho_Regions, &ho_ConnectedRegions);
+
+    //特征选择
+    SelectShape(ho_ConnectedRegions, &ho_SelectedRegions, "area", "and", 11000000.7,
+        15000000.8);
+
+    //求面积 行列坐标
+    AreaCenter(ho_SelectedRegions, &hv_Area, &hv_Row, &hv_Column);
+
+    //文字显示：'window'指在窗口上显示，0,0指显示位置
+    DispText(hv_WindowHandle, "面积:" + hv_Area + " ，中心点 " + hv_Column + "  ： " + hv_Row , "image", hv_Row, hv_Column, "blue", HTuple(), HTuple());
+    cin >> tmp;
+    // stop(...); only in hdevelop
+    GrayClosingRect(ho_Image, &ho_ImageClosing2, 800, 800);
+    if (HDevWindowStack::IsOpen())
+        DispObj(ho_ImageClosing2, HDevWindowStack::GetActive());
+    Rgb1ToGray(ho_Image, &ho_GrayImage);
+
+    //中值滤波
+    MedianImage(ho_GrayImage, &ho_ImageMedian, "circle", 1, "mirrored");
+
+    GenRectangle1(&ho_ROI, 0, 0, hv_Height, 1500);
+    ReduceDomain(ho_Image, ho_ROI, &ho_ImageReduced);
+    Threshold(ho_ImageReduced, &ho_Regions, 0, 162);
+    Connection(ho_Regions, &ho_ConnectedRegions);
+    if (HDevWindowStack::IsOpen())
+        DispObj(ho_Regions, HDevWindowStack::GetActive());
+}
+
 void action()
 {
     // Local iconic variables
@@ -158,7 +282,7 @@ int main(int argc, char* argv[])
         SetHcppInterfaceStringEncodingIsUtf8(false);
         SetSystem("width", 512);
         SetSystem("height", 512);
-
+        actionMeasure();
         action();
 
     }
