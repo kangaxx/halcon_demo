@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>Interactive := 0</l>
+<l>dev_close_window ()</l>
+<l>dev_update_window ('off')</l>
+<l>read_image (Image, 'D:/Images/2.bmp')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>dev_open_window (0, 0, Width, Height, 'black', WindowHandle)</l>
+<l>set_display_font (WindowHandle, 14, 'mono', 'true', 'false')</l>
+<l>* dev_set_draw ('margin')</l>
+<l>* dev_display (Image)</l>
+<c></c>
+<l>stop()</l>
+<l>dev_clear_window()</l>
+<l>rgb1_to_gray(Image, grayImage)</l>
+<l>threshold(grayImage, RegionBmp, 0, 100)</l>
+<l>connection(RegionBmp, ConnectedRegions1)</l>
+<l>select_obj(ConnectedRegions1, ObjectSelected1,1)</l>
+<l>dev_display(grayImage)</l>
+<l>stop()</l>
+<c></c>
+<l>dev_clear_window()</l>
+<l>dev_close_window ()</l>
+<l>read_image (letters, 'letters')</l>
+<l>get_image_size (letters, Width, Height)</l>
+<l>dev_open_window (0, 0, Width / 2, Height / 2, 'white', WindowID)</l>
+<l>dev_display(letters)</l>
+<l>threshold (letters, Region, 0, 100)</l>
+<l>connection (Region, ConnectedRegions)</l>
+<l>select_obj (ConnectedRegions, ObjectSelected, 100)</l>
+<c>* Erosion of a region with a circular structuring element</c>
+<c>* 以圆形结构元素对筛选出的对象进行腐蚀</c>
+<l>erosion_circle (ObjectSelected, RegionErosion, 1.5)</l>
+<l>opening (Region, RegionErosion, RegionOpening)</l>
+<l>dev_display (letters)</l>
+<l>dev_set_color ('red')</l>
+<l>dev_display (RegionOpening)</l>
+<l>write_region (RegionOpening, 'region.hobj')</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

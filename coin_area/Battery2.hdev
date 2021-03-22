@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/images/Camera_0_70.jpg')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>gray_closing_rect (Image, ImageClosing, 300, 300)</l>
+<l>*emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<l>* dev_display(ImageClosing)</l>
+<l>threshold (ImageClosing, Regions, 220, 255)</l>
+<l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>*dev_display(Regions)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>count_obj(ConnectedRegions, obj_num)</l>
+<l>MinColumnRight := Width</l>
+<l>MinRowRight := 0</l>
+<l>MaxColumnLeft := 0</l>
+<l>MaxRowLeft := 0</l>
+<l>for i:= 1 to obj_num by 1</l>
+<l>    select_obj(ConnectedRegions, ObjectSelected, i)</l>
+<l>    smallest_rectangle1(ObjectSelected, RowLeft, ColumnLeft, RowRight, ColumnRight)</l>
+<l>    if (ColumnRight &lt; MinColumnRight)</l>
+<l>        MinColumnRight := ColumnRight</l>
+<l>        MinRowRight := RowRight</l>
+<l>    endif</l>
+<l>    if (ColumnLeft &gt; MaxColumnLeft)</l>
+<l>        MaxColumnLeft := ColumnLeft</l>
+<l>        MaxRowLeft := RowLeft</l>
+<l>    endif</l>
+<l>*    dev_disp_text ('左上角:' + ColumnCenter + ',' + RowCenter + '右边:' + ColumnRight + ',' + RowRight, 'image', RowCenter, ColumnCenter, 'blue', [], [])</l>
+<l>endfor</l>
+<l>disp_cross(WindowHandle, </l>
+<l>* dev_set_color('blue')</l>
+<l>* dev_display(ObjectSelected)</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

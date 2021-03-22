@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/images/Camera_0_70.jpg')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>gray_closing_rect (Image, ImageClosing, 300, 300)</l>
+<l>*emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<c></c>
+<c>* 第一个测量对象轮廓线中心点行坐标</c>
+<l>MeasureStartRow := 200</l>
+<c>* 第一个测量对象轮廓线中心点列坐标</c>
+<l>MeasureStartCol := 1070</l>
+<c>* 测量对象角度（90度,弧度）</c>
+<c>//MeasurePhi := 1.57079</c>
+<l>MeasurePhi := 0</l>
+<c>* 测量对象横轴</c>
+<l>MeasureLength1 := Width - 1200</l>
+<c>* 测量对象纵轴</c>
+<l>MeasureLength2 := Height</l>
+<l>MeasureStep := 5</l>
+<c>* 寻边个数</c>
+<l>FindEdgeNum := 1</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>dev_set_line_width (2)</l>
+<l>dev_set_draw ('margin')</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<c>*插值算法也支持bilinear， bicubic</c>
+<l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, Width, Height, 'bicubic', MeasureHandle)</l>
+<l>dev_display(ImageClosing)</l>
+<l>stop()</l>
+<l>for Index := 0 to FindEdgeNum by 1</l>
+<c>    * 移动测量对象句柄</c>
+<l>    translate_measure (MeasureHandle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength1 * Index)</l>
+<c>    * 根据测量变量生成Rectangle2（用于可视化，可注释掉）</c>
+<l>    gen_rectangle2 (Rectangle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength1 * Index, MeasurePhi, MeasureLength1, MeasureLength2)</l>
+<l>    dev_display (Rectangle)   </l>
+<c>    * 测量</c>
+<l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'negative', 'first', RowEdgeLeft, ColumnEdgeLeft, Amplitude, Distance)</l>
+<c>    * 显示寻到的边界位置点</c>
+<l>    dev_set_color ('green')</l>
+<l>    disp_cross (WindowHandle, RowEdgeLeft, ColumnEdgeLeft, 20, 0)</l>
+<l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'positive', 'last', RowEdgeRight, ColumnEdgeRight, Amplitude, Distance)</l>
+<c>    * 显示寻到的边界位置点</c>
+<l>    dev_set_color ('green')</l>
+<l>    disp_cross (WindowHandle, RowEdgeRight, ColumnEdgeRight, 20, 0)</l>
+<l>    dev_set_color ('red')</l>
+<l>    distance_pp (RowEdgeLeft, ColumnEdgeLeft, RowEdgeRight, ColumnEdgeRight, Distance)</l>
+<l>    Distance2 := ColumnEdgeRight - ColumnEdgeLeft</l>
+<l>    dev_disp_text ('宽度: ' + Distance, 'window', 'top', 'left', 'black', [], [])</l>
+<l>endfor</l>
+<l>stop()</l>
+<c>* 关闭测量对象</c>
+<l>close_measure (MeasureHandle)</l>
+<l>dev_display (ImageClosing)</l>
+<l>stop()</l>
+<l>threshold (ImageClosing, Regions, 0, 150)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<c></c>
+<c>*特征选择</c>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [11000000.7], [15000000.8])</l>
+<c></c>
+<c>*求面积 行列坐标</c>
+<l>area_center (SelectedRegions, Area, Row, Column)</l>
+<c></c>
+<c>*文字显示：'window'指在窗口上显示，0,0指显示位置</c>
+<l>disp_message (WindowHandle, '面积：'+Area+' 中心坐标：'+Row+'，'+Column, 'window', 80, 15, 'blue', 'true')</l>
+<l>stop()</l>
+<l>gray_closing_rect (Image, ImageClosing2, 800, 800)</l>
+<l>dev_display(ImageClosing2)</l>
+<l>rgb1_to_gray (Image, GrayImage)</l>
+<c></c>
+<c>*中值滤波</c>
+<l>median_image (GrayImage, ImageMedian, 'circle', 1, 'mirrored')</l>
+<c></c>
+<l>gen_rectangle1 (ROI, 0, 0, Height, 1500)</l>
+<l>reduce_domain (Image, ROI, ImageReduced)</l>
+<l>threshold (ImageReduced, Regions, 0, 162)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>dev_display(Regions)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

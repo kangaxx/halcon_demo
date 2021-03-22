@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>*blob识别 2020/03/04</c>
+<c></c>
+<l>dev_open_window (0, 0, 512, 512, 'black', WindowHandle)</l>
+<l>read_image (Image,'d:/images/coin2.jpg')</l>
+<c></c>
+<l>rgb1_to_gray (Image, GrayImage)</l>
+<c></c>
+<c>*中值滤波</c>
+<l>median_image (GrayImage, ImageMedian, 'circle', 1, 'mirrored')</l>
+<c></c>
+<c>*均值滤波</c>
+<l>mean_image (ImageMedian, ImageMean, 9, 9)</l>
+<c></c>
+<l>threshold (ImageMean, Regions, 0, 150)</l>
+<c></c>
+<c>*开运算</c>
+<l>opening_circle (Regions, RegionOpening, 3.5)   </l>
+<c></c>
+<c>*腐蚀</c>
+<l>erosion_circle (RegionOpening, RegionErosion, 2)</l>
+<c></c>
+<c>*孔洞填充(不指定面积)</c>
+<l>fill_up (RegionErosion, RegionFillUp)</l>
+<c></c>
+<l>connection (Regions, ConnectedRegions)</l>
+<c></c>
+<c>*特征选择</c>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area','circularity'], 'and', [73028.7,0.8378], [81630.8,1])</l>
+<c></c>
+<c>*求面积 行列坐标</c>
+<l>area_center (SelectedRegions, Area, Row, Column)</l>
+<c></c>
+<c>*文字显示：'window'指在窗口上显示，0,0指显示位置</c>
+<l>disp_message (WindowHandle, '面积：'+Area+' 中心坐标：'+Row+'，'+Column, 'window', 0,0, 'blue', 'true')</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>
