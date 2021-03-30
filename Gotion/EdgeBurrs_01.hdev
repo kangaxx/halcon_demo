@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/images/edge_burrs_01.bmp')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>gray_closing_rect (Image, ImageClosing, 3, 3)</l>
+<l>*emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<l>* dev_display(ImageClosing)</l>
+<l>threshold (ImageClosing, Regions, 220, 255)</l>
+<l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>*dev_display(Regions)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [300], [8000])</l>
+<l>count_obj(SelectedRegions, RegionNum)</l>
+<c></c>
+<l>stop()</l>
+<l>decompose3(Image, ImageR, ImageG, ImageB)</l>
+<l>rgb3_to_gray (ImageR, ImageR, ImageR, GrayImage3)</l>
+<l>rgb1_to_gray(Image, GrayImage)</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>*gray_opening_rect(Image, ImageOpening, 15, 15)</l>
+<l>*gray_closing_rect (Image, ImageClosing, 10, 10)</l>
+<l>threshold (Image, Large, 0, 180)</l>
+<c>*灰度阈值分割图像</c>
+<l>dilation_circle (Large, LargeDilation, 7.5)</l>
+<c>*圆角膨胀</c>
+<l>dev_display (Image)</l>
+<l>dev_set_draw ('margin')</l>
+<l>dev_set_line_width (3)</l>
+<l>dev_set_color ('red')</l>
+<l>dev_display (LargeDilation)</l>
+<l>dev_set_draw ('fill')</l>
+<l>dilation_circle (Large, LargeDilation, 7.5)</l>
+<l>connection(LargeDilation, connections)</l>
+<l>select_shape (connections, SelectedRegions, ['area'], 'and', [300], [8000])</l>
+<l>dev_display(SelectedRegions)</l>
+<l>stop()</l>
+<l>complement (LargeDilation, NotLarge)</l>
+<c>*返回补充图像，即获得去除大斑点后的图像NotLarge</c>
+<c></c>
+<l>reduce_domain (Image, NotLarge, ParticlesRed)</l>
+<c>*减去除了NotLarge图像，即去除大斑点后的图像，减少运算</c>
+<c></c>
+<l>mean_image (ParticlesRed, Mean, 31, 31)</l>
+<c>*平滑处理图像</c>
+<c></c>
+<l>dyn_threshold (ParticlesRed, Mean, SmallRaw, 3, 'light')</l>
+<l>stop()</l>
+<c>*特征选择</c>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [11000000.7], [15000000.8])</l>
+<c></c>
+<c>*求面积 行列坐标</c>
+<l>area_center (SelectedRegions, Area, Row, Column)</l>
+<c></c>
+<c>*文字显示：'window'指在窗口上显示，0,0指显示位置</c>
+<l>disp_message (WindowHandle, '面积：'+Area+' 中心坐标：'+Row+'，'+Column, 'window', 80, 15, 'blue', 'true')</l>
+<l>stop()</l>
+<l>gray_closing_rect (Image, ImageClosing2, 800, 800)</l>
+<l>dev_display(ImageClosing2)</l>
+<l>rgb1_to_gray (Image, GrayImage)</l>
+<c></c>
+<c>*中值滤波</c>
+<l>median_image (GrayImage, ImageMedian, 'circle', 1, 'mirrored')</l>
+<c></c>
+<l>gen_rectangle1 (ROI, 0, 0, Height, 1500)</l>
+<l>reduce_domain (Image, ROI, ImageReduced)</l>
+<l>threshold (ImageReduced, Regions, 0, 162)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>dev_display(Regions)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

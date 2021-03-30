@@ -12,6 +12,7 @@
 <l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
 <l>*dev_display(Regions)</l>
 <l>connection (Regions, ConnectedRegions)</l>
+<l>stop()</l>
 <l>count_obj(ConnectedRegions, obj_num)</l>
 <l>MinColumnRight := Width</l>
 <l>MinRowRight := 0</l>
