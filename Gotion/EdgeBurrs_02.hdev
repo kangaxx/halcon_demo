@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l> read_image(Image, 'd:/images/edge_burrs_02.bmp')</l>
+<c>* 显示窗口初始化</c>
+<l>dev_close_window ()</l>
+<l>dev_update_off ()</l>
+<c></c>
+<l>dev_clear_window()</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<c></c>
+<l>mean_image (ImageEmphasize, Mean, 31, 31)</l>
+<c>*平滑处理图像</c>
+<l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (Mean, ImageClosing, 1, 20)</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<c></c>
+<l>edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
+<l>dev_set_color('red')</l>
+<l>dev_display(Image)</l>
+<l>dev_display(Edges)</l>
+<l>stop()</l>
+<l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
+<l>threshold (ImageClosing, Regions, 140, 255)</l>
+<l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>*dev_display(Regions)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [6000], [1118000])</l>
+<l>count_obj(SelectedRegions, RegionNum)</l>
+<c>* 最小Row应该是图像最高尚的图层</c>
+<l>minRow := Height </l>
+<l>for i:= 1 to RegionNum by 1</l>
+<l>    select_obj(SelectedRegions, ObjectSelected, i)</l>
+<l>    area_center (ObjectSelected, Area, Row, Column)</l>
+<l>    if (minRow &gt; Row)</l>
+<l>        TopRegion := ObjectSelected</l>
+<l>        minRow := Row</l>
+<l>    endif</l>
+<l>endfor</l>
+<l>region_to_bin(ConnectedRegions, ImageRegion, 255, 0, Width, Height)</l>
+<l>dev_display(ImageRegion)</l>
+<c>*平滑处理图</c>
+<l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (ImageRegion, ImageClosing, 1, 20)</l>
+<c>* **测量变量初始化**</c>
+<c>* 第一个测量对象轮廓线中心点行坐标</c>
+<l>MeasureStartRow := 600</l>
+<c>* 第一个测量对象轮廓线中心点列坐标</c>
+<l>MeasureStartCol := 0</l>
+<c>* 测量对象角度（90度）</c>
+<l>MeasurePhi := 1.57079</l>
+<c>* 测量对象长轴</c>
+<l>MeasureLength1 := 400</l>
+<c>* 测量对象短轴</c>
+<l>MeasureLength2 := 10</l>
+<c>* 寻边个数</c>
+<l>FindEdgeNum := Width / MeasureLength2 / 2</l>
+<c></c>
+<c>* 加载一张图像</c>
+<c></c>
+<c></c>
+<l>dev_set_line_width (2)</l>
+<l>dev_set_draw ('margin')</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<c></c>
+<c>* 灰度值闭运算消除小引脚</c>
+<l>dev_display (Image)</l>
+<l>get_image_size(ImageClosing, ImageWidth, ImageHeight)</l>
+<c>* 生成测量对象句柄</c>
+<c>* 正确示例</c>
+<l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, ImageWidth, ImageHeight, 'nearest_neighbor', MeasureHandle)</l>
+<l>stop()</l>
+<l>for Index := 0 to FindEdgeNum by 1</l>
+<c>    * 移动测量对象句柄</c>
+<l>    translate_measure (MeasureHandle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength2 * Index)</l>
+<c>    * 根据测量变量生成Rectangle2（用于可视化，可注释掉）</c>
+<l>    gen_rectangle2 (Rectangle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength2 * Index, MeasurePhi, MeasureLength1, MeasureLength2)</l>
+<l>    dev_display (Rectangle)   </l>
+<c>    * 测量</c>
+<l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'positive', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<c>    * 显示寻到的边界位置点</c>
+<l>    dev_set_color ('green')</l>
+<l>    disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'negative', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<c>    * 显示寻到的边界位置点</c>
+<l>    dev_set_color ('blue')</l>
+<l>    disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>    dev_set_color ('red')</l>
+<l>endfor</l>
+<c>* 关闭测量对象</c>
+<l>close_measure (MeasureHandle)</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

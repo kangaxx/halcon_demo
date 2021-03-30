@@ -5,16 +5,28 @@
 <body>
 <l>read_image(Image, 'd:/images/edge_burrs_01.bmp')</l>
 <l>get_image_size (Image, Width, Height)</l>
-<l>gray_closing_rect (Image, ImageClosing, 3, 3)</l>
-<l>*emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
-<l>* dev_display(ImageClosing)</l>
+<l>emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<c></c>
+<l>mean_image (ImageEmphasize, Mean, 31, 31)</l>
+<c>*平滑处理图像</c>
+<l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (Mean, ImageClosing, 1, 20)</l>
+<l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
 <l>threshold (ImageClosing, Regions, 220, 255)</l>
 <l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
 <l>*dev_display(Regions)</l>
 <l>connection (Regions, ConnectedRegions)</l>
-<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [300], [8000])</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [6000], [1118000])</l>
 <l>count_obj(SelectedRegions, RegionNum)</l>
-<c></c>
+<l>for i:= 1 to RegionNum by 1</l>
+<l>    select_obj(SelectedRegions, ObjectSelected, i)</l>
+<l>    dev_clear_window()</l>
+<l>    dev_display(Image)</l>
+<l>    dev_display(ObjectSelected)</l>
+<l>    stop()</l>
+<l>endfor</l>
+<l>dev_clear_window()</l>
+<l>dev_display(Image)</l>
 <l>stop()</l>
 <l>decompose3(Image, ImageR, ImageG, ImageB)</l>
 <l>rgb3_to_gray (ImageR, ImageR, ImageR, GrayImage3)</l>
@@ -26,16 +38,8 @@
 <c>*灰度阈值分割图像</c>
 <l>dilation_circle (Large, LargeDilation, 7.5)</l>
 <c>*圆角膨胀</c>
-<l>dev_display (Image)</l>
-<l>dev_set_draw ('margin')</l>
-<l>dev_set_line_width (3)</l>
-<l>dev_set_color ('red')</l>
-<l>dev_display (LargeDilation)</l>
-<l>dev_set_draw ('fill')</l>
 <l>dilation_circle (Large, LargeDilation, 7.5)</l>
-<l>connection(LargeDilation, connections)</l>
-<l>select_shape (connections, SelectedRegions, ['area'], 'and', [300], [8000])</l>
-<l>dev_display(SelectedRegions)</l>
+<c>//dev_display(SelectedRegions)</c>
 <l>stop()</l>
 <l>complement (LargeDilation, NotLarge)</l>
 <c>*返回补充图像，即获得去除大斑点后的图像NotLarge</c>

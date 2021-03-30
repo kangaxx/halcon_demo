@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/images/edge_burrs_01.bmp')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>emphasize (Image, ImageEmphasize, Width, Height, 1.1)</l>
+<c></c>
+<l>mean_image (ImageEmphasize, Mean, 31, 31)</l>
+<c>*平滑处理图像</c>
+<l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (Mean, ImageClosing, 1, 20)</l>
+<l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
+<l>threshold (ImageClosing, Regions, 220, 255)</l>
+<l>dev_open_window_fit_image(Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>*dev_display(Regions)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, ['area'], 'and', [6000], [1118000])</l>
+<l>count_obj(SelectedRegions, RegionNum)</l>
+<c>* 最小Row应该是图像最高尚的图层</c>
+<l>minRow := Height </l>
+<l>for i:= 1 to RegionNum by 1</l>
+<l>    select_obj(SelectedRegions, ObjectSelected, i)</l>
+<l>    area_center (ObjectSelected, Area, Row, Column)</l>
+<l>    if (minRow &gt; Row)</l>
+<l>        TopRegion := ObjectSelected</l>
+<l>        minRow := Row</l>
+<l>    endif</l>
+<l>    stop()</l>
+<l>endfor</l>
+<l>region_to_bin(TopRegion, ImageRegion, 255, 0, Width, Height)</l>
+<l>dev_clear_window()</l>
+<l>dev_display(ImageRegion)</l>
+<l>stop()</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

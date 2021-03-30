@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/images/basler_scale.bmp')</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>get_image_size (Image, Width, Height)</l>
+<l>rgb1_to_gray(Image, ImageGray)</l>
+<l>dev_display(ImageGray)</l>
+<l>gray_closing_rect(Image, ImageClosing, 25, 25)</l>
+<l>dev_display(ImageClosing)</l>
+<l>threshold(ImageClosing, Regions, 0, 222)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>select_shape(ConnectedRegions, ObjectSelected, ['area'], 'and', [99999], [1199999])</l>
+<l>dev_clear_window()</l>
+<l>dev_display(ObjectSelected)</l>
+<l>count_obj(ObjectSelected, Number)</l>
+<l>if (Number &lt; 2)</l>
+<l>    return()</l>
+<l>endif</l>
+<l>RowFirst := 0</l>
+<l>for i:= 1 to 2 by 1</l>
+<l>    select_obj(ObjectSelected, theObject, i)</l>
+<l>    area_center (theObject, Area, Row, Column)</l>
+<l>    if (i = 1)</l>
+<l>          RowFirst := Row </l>
+<l>    else</l>
+<l>          distance := Row - RowFirst       </l>
+<l>    endif</l>
+<c></c>
+<l>endfor</l>
+<c>* 两个区域的间距1mm = 1000um</c>
+<c>*所以每个像素的宽度大约等于 1000 / distance</c>
+<l>pixelWidth := 1000 / distance</l>
+<l>disp_message(WindowHandle, '每个像素的宽度是' + pixelWidth + ' um', 'window', 'top', 'left', 'blue', 'true') </l>
+<l>stop()</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>
