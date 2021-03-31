@@ -3,11 +3,22 @@
 <procedure name="main">
 <interface/>
 <body>
-<l> read_image(Image, 'd:/images/edge_burrs_03.bmp')</l>
+<c>* [60, 255, 130, 1] for edge_burrs_03</c>
+<c>* [220, 255, 80, 0] for edge_burrs_04</c>
+<c>*debug 为1时会打印过程图像</c>
+<l>is_debug := 0 </l>
+<l>threshold_gray_min := 60</l>
+<l>threshold_gray_max := 255</l>
+<l>burrs_limit := 130</l>
+<c>*毛刺方向， 0左侧， 1,右侧</c>
+<l>burrs_direction := 1</l>
+<l>read_image(Image, 'd:/images/edge_burrs_03.bmp')</l>
 <c>* 显示窗口初始化</c>
 <l>dev_close_window ()</l>
 <l>dev_update_off ()</l>
 <l>dev_clear_window()</l>
+<l>dev_display(Image)</l>
+<l>stop()</l>
 <l>get_image_size (Image, Width, Height)</l>
 <l>gen_rectangle1(ROI, 0, 0, Height, 1200)</l>
 <l>reduce_domain(Image, ROI, ImageReduce)</l>
@@ -21,14 +32,23 @@
 <l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
 <c></c>
 <l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
-<l>threshold (ImageClosing, Regions, 60, 255)</l>
+<l>threshold (ImageClosing, Regions, threshold_gray_min, threshold_gray_max)</l>
+<l>if (is_debug == 1)</l>
+<l>dev_display(Image)</l>
+<l>dev_display(Regions)</l>
+<l>stop()</l>
+<l>endif</l>
+<l>dev_clear_window()</l>
 <l>connection(Regions, Connects)</l>
 <l>select_shape(Connects, SelectedRegion, 'area', 'and', 1400, 99999)</l>
 <l>region_to_bin(SelectedRegion, ImageBin, 15, 155, Width, Height)</l>
 <l>gray_opening_rect(ImageBin, ImageBinOpen, 55, 1)</l>
 <l>gray_closing_rect (ImageBinOpen, ImageBinClose, 1, 1)</l>
-<l>*dev_display(ImageBinClose)</l>
-<l>*stop()</l>
+<l>if(is_debug == 1)</l>
+<l>dev_display(ImageBinClose)</l>
+<l>stop()</l>
+<l>endif</l>
+<l>dev_clear_window()</l>
 <l>dev_open_window_fit_image(ImageBinClose, 0, 0, -1, -1, WindowHandle)</l>
 <c></c>
 <c>* **测量变量初始化**</c>
@@ -64,6 +84,7 @@
 <l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, Width, Height, 'bicubic', MeasureHandle)</l>
 <l>dev_display(Image)</l>
 <l>stop()</l>
+<l>baseColumn := 0</l>
 <l>MinColumn := 99999</l>
 <l>MaxColumn := 0</l>
 <l>MaxRow := 0</l>
@@ -75,25 +96,44 @@
 <l>    dev_set_color('red')</l>
 <l>    *dev_display (Rectangle)   </l>
 <c>    * 测量并显示寻到的边界位置点</c>
-<c>    *左边界</c>
-<l>    *measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'negative', 'first', RowEdgeLeft, ColumnEdgeLeft, Amplitude, Distance)</l>
-<l>    *dev_set_color ('green')</l>
-<l>    *disp_cross (WindowHandle, RowEdgeLeft, ColumnEdgeLeft, 20, 0)</l>
-<c>    *右边界</c>
-<l>    measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'positive', 'last', RowEdgeRight, ColumnEdgeRight, Amplitude, Distance)</l>
+<l>    switch(burrs_direction)</l>
+<l>    case 0:</l>
+<c>        *左边界</c>
+<l>        measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'negative', 'first', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        break</l>
+<l>    case 1:</l>
+<c>        *右边界</c>
+<l>        measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'positive', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        break</l>
+<l>    endswitch</l>
+<c>   </c>
 <c>    * 显示寻到的边界位置点</c>
-<l>    if (MinColumn &gt; ColumnEdgeRight and ColumnEdgeRight &gt; 0)</l>
-<l>        MinColumn := ColumnEdgeRight</l>
+<l>    if (MinColumn &gt; ColumnEdge and ColumnEdge &gt; 0)</l>
+<l>        MinColumn := ColumnEdge</l>
 <l>    endif</l>
-<l>    if (MaxColumn &lt; ColumnEdgeRight)</l>
-<l>        MaxColumn := ColumnEdgeRight</l>
-<l>        MaxRow := RowEdgeRight</l>
+<l>    if (MaxColumn &lt; ColumnEdge)</l>
+<l>        MaxColumn := ColumnEdge</l>
+<l>        MaxRow := RowEdge</l>
 <l>    endif</l>
-<l>    if (ColumnEdgeRight - MinColumn &gt; 130)</l>
-<l>        dev_set_color ('blue')    </l>
-<l>        disp_cross (WindowHandle, RowEdgeRight, ColumnEdgeRight, 20, 0)</l>
-<l>    endif </l>
+<l>    if (burrs_direction = 0)</l>
+<l>        baseColumn := MaxColumn</l>
+<l>    elseif(burrs_direction = 1)</l>
+<l>        baseColumn := MinColumn</l>
+<l>    endif</l>
+<l>    if (burrs_direction == 1)</l>
+<l>        if (ColumnEdge - MinColumn &gt; burrs_limit)</l>
+<l>            dev_set_color ('blue')    </l>
+<l>            disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        endif </l>
+<l>    endif</l>
+<l>    if (burrs_direction == 0)</l>
+<l>        if (MaxColumn - ColumnEdge &gt; burrs_limit)</l>
+<l>            dev_set_color ('blue')    </l>
+<l>            disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        endif </l>
+<l>    endif</l>
 <l>endfor</l>
+<c></c>
 <l>Distance := (MaxColumn - MinColumn) * 0.76</l>
 <l>dev_disp_text ('最大毛刺凸起: ' + Distance + 'um', 'image', MaxRow, MaxColumn + 15, 'black', [], [])</l>
 <l>stop()</l>
