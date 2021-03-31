@@ -18,10 +18,10 @@
 <c>* 测量对象横轴</c>
 <l>MeasureLength1 := Width - 1200</l>
 <c>* 测量对象纵轴</c>
-<l>MeasureLength2 := Height</l>
+<l>MeasureLength2 := 2</l>
 <l>MeasureStep := 5</l>
 <c>* 寻边个数</c>
-<l>FindEdgeNum := 1</l>
+<l>FindEdgeNum := 200</l>
 <l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
 <l>dev_set_line_width (2)</l>
 <l>dev_set_draw ('margin')</l>
@@ -32,9 +32,9 @@
 <l>stop()</l>
 <l>for Index := 0 to FindEdgeNum by 1</l>
 <c>    * 移动测量对象句柄</c>
-<l>    translate_measure (MeasureHandle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength1 * Index)</l>
+<l>    translate_measure (MeasureHandle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol)</l>
 <c>    * 根据测量变量生成Rectangle2（用于可视化，可注释掉）</c>
-<l>    gen_rectangle2 (Rectangle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength1 * Index, MeasurePhi, MeasureLength1, MeasureLength2)</l>
+<l>    gen_rectangle2 (Rectangle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2)</l>
 <l>    dev_display (Rectangle)   </l>
 <c>    * 测量</c>
 <l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'negative', 'first', RowEdgeLeft, ColumnEdgeLeft, Amplitude, Distance)</l>
