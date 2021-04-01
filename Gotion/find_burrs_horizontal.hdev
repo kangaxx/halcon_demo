@@ -3,8 +3,8 @@
 <procedure name="main">
 <interface/>
 <body>
-<c>* [60, 255, 130, 1] for edge_burrs_03</c>
-<c>* [220, 255, 80, 0] for edge_burrs_04</c>
+<c>* [60, 255, 130, 1, 0.76] for edge_burrs_03</c>
+<c>* [220, 255, 80, 0, 0.76] for edge_burrs_04</c>
 <c>*debug 为1时会打印过程图像</c>
 <l>is_debug := 0 </l>
 <l>threshold_gray_min := 60</l>
@@ -12,14 +12,27 @@
 <l>burrs_limit := 130</l>
 <c>*毛刺方向， 0左侧， 1,右侧</c>
 <l>burrs_direction := 1</l>
+<c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
+<l>zoom_scale := 0.76</l>
 <l>read_image(Image, 'd:/images/edge_burrs_03.bmp')</l>
+<l>get_image_size (Image, Width, Height)</l>
+<c>* **测量变量初始化**</c>
+<c>* 第一个测量对象轮廓线中心点行坐标</c>
+<l>MeasureStartRow := 0</l>
+<c>* 第一个测量对象轮廓线中心点列坐标</c>
+<l>MeasureStartCol := 900</l>
+<c>* 测量对象角度（90度是1.57079， 0°是0）</c>
+<l>MeasurePhi := 0</l>
+<c>* 测量对象长轴</c>
+<l>MeasureLength1 := 300</l>
+<c>* 测量对象短轴</c>
+<l>MeasureLength2 := 4</l>
+<c>* 寻边个数</c>
+<l>FindEdgeNum := Height / MeasureLength2 / 2</l>
 <c>* 显示窗口初始化</c>
 <l>dev_close_window ()</l>
 <l>dev_update_off ()</l>
-<l>dev_clear_window()</l>
-<l>dev_display(Image)</l>
-<l>stop()</l>
-<l>get_image_size (Image, Width, Height)</l>
+<c></c>
 <l>gen_rectangle1(ROI, 0, 0, Height, 1200)</l>
 <l>reduce_domain(Image, ROI, ImageReduce)</l>
 <l>emphasize (ImageReduce, ImageEmphasize, Width, Height, 1.5)</l>
@@ -37,8 +50,9 @@
 <l>dev_display(Image)</l>
 <l>dev_display(Regions)</l>
 <l>stop()</l>
-<l>endif</l>
 <l>dev_clear_window()</l>
+<l>endif</l>
+<c></c>
 <l>connection(Regions, Connects)</l>
 <l>select_shape(Connects, SelectedRegion, 'area', 'and', 1400, 99999)</l>
 <l>region_to_bin(SelectedRegion, ImageBin, 15, 155, Width, Height)</l>
@@ -51,19 +65,7 @@
 <l>dev_clear_window()</l>
 <l>dev_open_window_fit_image(ImageBinClose, 0, 0, -1, -1, WindowHandle)</l>
 <c></c>
-<c>* **测量变量初始化**</c>
-<c>* 第一个测量对象轮廓线中心点行坐标</c>
-<l>MeasureStartRow := 0</l>
-<c>* 第一个测量对象轮廓线中心点列坐标</c>
-<l>MeasureStartCol := 900</l>
-<c>* 测量对象角度（90度是1.57079， 0°是0）</c>
-<l>MeasurePhi := 0</l>
-<c>* 测量对象长轴</c>
-<l>MeasureLength1 := 300</l>
-<c>* 测量对象短轴</c>
-<l>MeasureLength2 := 4</l>
-<c>* 寻边个数</c>
-<l>FindEdgeNum := Height / MeasureLength2 / 2</l>
+<c></c>
 <c></c>
 <l>dev_set_line_width (2)</l>
 <l>dev_set_draw ('margin')</l>
@@ -134,7 +136,7 @@
 <l>    endif</l>
 <l>endfor</l>
 <c></c>
-<l>Distance := (MaxColumn - MinColumn) * 0.76</l>
+<l>Distance := (MaxColumn - MinColumn) * zoom_scale</l>
 <l>dev_disp_text ('最大毛刺凸起: ' + Distance + 'um', 'image', MaxRow, MaxColumn + 15, 'black', [], [])</l>
 <l>stop()</l>
 <c></c>

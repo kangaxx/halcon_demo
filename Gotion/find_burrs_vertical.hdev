@@ -3,6 +3,19 @@
 <procedure name="main">
 <interface/>
 <body>
+<c>*debug 为0时会打印过程图像</c>
+<l>is_debug := 0 </l>
+<c></c>
+<c>*************************************************</c>
+<c>* [60, 255, 155, 1, 0.76] for edge_burrs_03_rotate</c>
+<c>* [220, 255, 80, 0, 0.76] for edge_burrs_04_rotate</c>
+<l>threshold_gray_min := 60</l>
+<l>threshold_gray_max := 255</l>
+<l>burrs_limit := 155</l>
+<c>*毛刺方向， 0 上， 1,下</c>
+<l>burrs_direction := 1</l>
+<c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
+<l>zoom_scale := 0.76</l>
 <c>* 加载一张图像</c>
 <l>read_image(Image, 'd:/images/edge_burrs_03_rotate.bmp')</l>
 <l>get_image_size (Image, Width, Height)</l>
@@ -19,7 +32,7 @@
 <l>MeasureLength2 := 4</l>
 <c>* 寻边个数</c>
 <l>FindEdgeNum := Width / MeasureLength2 / 2</l>
-<c></c>
+<c>*******************************************************************</c>
 <l>gen_rectangle1(ROI, 0, 0, 1200, Width)</l>
 <l>reduce_domain(Image, ROI, ImageReduce)</l>
 <l>emphasize (ImageReduce, ImageEmphasize, Width, Height, 1.5)</l>
@@ -32,7 +45,7 @@
 <l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
 <c></c>
 <l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
-<l>threshold (ImageClosing, Regions, 60, 255)</l>
+<l>threshold (ImageClosing, Regions, threshold_gray_min, threshold_gray_max)</l>
 <l>connection(Regions, Connects)</l>
 <l>select_shape(Connects, SelectedRegion, 'area', 'and', 1400, 99999)</l>
 <l>region_to_bin(SelectedRegion, ImageBin, 15, 155, Width, Height)</l>
@@ -58,6 +71,7 @@
 <c></c>
 <c>* 正确示例</c>
 <l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, ImageWidth, ImageHeight, 'nearest_neighbor', MeasureHandle)</l>
+<l>baseRow := 0</l>
 <l>MinRow := 99999</l>
 <l>MaxRow := 0</l>
 <l>MaxColumn := 0</l>
@@ -68,8 +82,17 @@
 <l>    gen_rectangle2 (Rectangle, MeasureStartRow, MeasureStartCol + 2 * MeasureLength2 * Index, MeasurePhi, MeasureLength1, MeasureLength2)</l>
 <l>    *dev_display (Rectangle)   </l>
 <c>    * 测量</c>
-<l>    measure_pos (ImageClosing, MeasureHandle, 1, 30, 'negative', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
 <c>    * 显示寻到的边界位置点</c>
+<l>    switch(burrs_direction)</l>
+<l>    case 0:</l>
+<c>        *上边界</c>
+<l>        measure_pos (ImageClosing, MeasureHandle, 1, 30, 'positive', 'first', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        break</l>
+<l>    case 1:</l>
+<c>        *下边界</c>
+<l>        measure_pos (ImageClosing, MeasureHandle, 1, 30, 'negative', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        break</l>
+<l>    endswitch</l>
 <l>    dev_set_color ('blue')  </l>
 <l>    if (MinRow &gt; RowEdge and RowEdge &gt; 0)</l>
 <l>        MinRow := RowEdge</l>
@@ -78,12 +101,26 @@
 <l>        MaxRow := RowEdge</l>
 <l>        MaxColumn := ColumnEdge</l>
 <l>    endif</l>
-<l>    if (RowEdge - MinRow &gt; 145)</l>
-<l>        disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
-<l>    endif </l>
+<l>    if (burrs_direction = 0)</l>
+<l>        baseRow := MaxRow</l>
+<l>    elseif(burrs_direction = 1)</l>
+<l>        baseRow := MinRow</l>
+<l>    endif</l>
+<l>    if (burrs_direction == 1)</l>
+<l>        if (RowEdge - MinRow &gt; burrs_limit)</l>
+<l>            dev_set_color ('blue')    </l>
+<l>            disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        endif </l>
+<l>    endif</l>
+<l>    if (burrs_direction == 0)</l>
+<l>        if (MaxRow - RowEdge &gt; burrs_limit)</l>
+<l>            dev_set_color ('blue')    </l>
+<l>            disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        endif </l>
+<l>    endif</l>
 <l>    dev_set_color ('red')</l>
 <l>endfor</l>
-<l>Distance := (MaxRow - MinRow) * 0.76</l>
+<l>Distance := (MaxRow - MinRow) * zoom_scale</l>
 <l>dev_disp_text ('最大毛刺凸起: ' + Distance + 'um', 'image', 50, 50, 'black', [], [])</l>
 <c>* 关闭测量对象</c>
 <l>close_measure (MeasureHandle)</l>

@@ -3,15 +3,18 @@
 <procedure name="main">
 <interface/>
 <body>
-<l>read_image(Image, 'd:/images/basler_scale.bmp')</l>
+<l>read_image(Image, 'd:/images/basler_scale_40_11_2ring.bmp')</l>
 <l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
 <l>get_image_size (Image, Width, Height)</l>
 <l>rgb1_to_gray(Image, ImageGray)</l>
 <l>dev_display(ImageGray)</l>
 <l>gray_closing_rect(Image, ImageClosing, 25, 25)</l>
 <l>dev_display(ImageClosing)</l>
-<l>threshold(ImageClosing, Regions, 0, 222)</l>
+<l>threshold(ImageClosing, Regions, 0, 120)</l>
 <l>connection (Regions, ConnectedRegions)</l>
+<l>dev_clear_window()</l>
+<l>dev_display(ConnectedRegions)</l>
+<l>stop()</l>
 <l>select_shape(ConnectedRegions, ObjectSelected, ['area'], 'and', [99999], [1199999])</l>
 <l>dev_clear_window()</l>
 <l>dev_display(ObjectSelected)</l>
