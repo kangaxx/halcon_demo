@@ -12,14 +12,19 @@
 <c>* [220, 255, 30, 0, 0.7286] for edge_burrs_07</c>
 <c>* [220, 255, 30, 0, 0.7286] for edge_burrs_08</c>
 <c>* [220, 255, 50, 0, 0.7286] for edge_burrs_09</c>
-<l>threshold_gray_min := 220</l>
+<c>* [220, 255, 50, 0, 0.7286] for edge_burrs_10</c>
+<c>* [220, 255, 50, 0, 0.7286] for edge_burrs_11</c>
+<c>* [60, 255, 50, 0, 0.7286] for edge_burrs_12</c>
+<c>* [220, 255, 50, 0, 0.7286] for edge_burrs_14</c>
+<c>* [220, 255, 50, 0, 0.7286] for edge_burrs_15</c>
+<l>threshold_gray_min := 200</l>
 <l>threshold_gray_max := 255</l>
-<l>burrs_limit := 50</l>
+<l>burrs_limit := 55</l>
 <c>*毛刺方向， 0左侧， 1,右侧</c>
 <l>burrs_direction := 0</l>
 <c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
 <l>zoom_scale := 0.7286</l>
-<l>read_image(Image, 'd:/images/edge_burrs_08.bmp')</l>
+<l>read_image(Image, 'd:/images/1_1.bmp')</l>
 <l>get_image_size (Image, Width, Height)</l>
 <c>* **测量变量初始化**</c>
 <c>* 第一个测量对象轮廓线中心点行坐标</c>
@@ -29,16 +34,16 @@
 <c>* 测量对象角度（90度是1.57079， 0°是0）</c>
 <l>MeasurePhi := 0</l>
 <c>* 测量对象长轴</c>
-<l>MeasureLength1 := 400</l>
+<l>MeasureLength1 := 600</l>
 <c>* 测量对象短轴</c>
-<l>MeasureLength2 := 4</l>
+<l>MeasureLength2 := 2</l>
 <c>* 寻边个数</c>
 <l>FindEdgeNum := Height / MeasureLength2 / 2</l>
 <c>* 显示窗口初始化</c>
 <l>dev_close_window ()</l>
 <l>dev_update_off ()</l>
 <c></c>
-<l>gen_rectangle1(ROI, 0, 0, Height, 1200)</l>
+<l>gen_rectangle1(ROI, 0, 0, 1600, Width)</l>
 <l>reduce_domain(Image, ROI, ImageReduce)</l>
 <l>emphasize (ImageReduce, ImageEmphasize, Width, Height, 1.5)</l>
 <l>mean_image (ImageEmphasize, Mean, 25, 25)</l>
@@ -50,6 +55,17 @@
 <l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
 <c></c>
 <l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
+<c>*斜率计算</c>
+<l>threshold(ImageClosing, RegionCoating, 220, 255)</l>
+<l>smallest_rectangle2(RegionCoating, CoatingRow, CoatingColumn, CoatingPhi, CoatingL1, CoatingL2)</l>
+<l>gen_rectangle2(RegCoatingAdj, CoatingRow, CoatingColumn, CoatingPhi, CoatingL1, CoatingL2)//显示有角度的外接矩形  </l>
+<l>if (is_debug == 1)</l>
+<l>    dev_display(RegionCoating)   </l>
+<l>    dev_set_color('blue')</l>
+<l>    dev_display(RegCoatingAdj)</l>
+<l>    stop()</l>
+<l>endif</l>
+<c></c>
 <l>threshold (ImageClosing, Regions, threshold_gray_min, threshold_gray_max)</l>
 <l>if (is_debug == 1)</l>
 <l>dev_display(Image)</l>
@@ -92,11 +108,13 @@
 <l>dev_display(Image)</l>
 <l>stop()</l>
 <l>baseColumn := 0</l>
+<l>BC := 0</l>
 <l>baseRow := 0</l>
 <l>MinColumn := 99999</l>
 <l>MinRow := 0</l>
 <l>MaxColumn := 0</l>
 <l>MaxRow := 0</l>
+<l>MaxDis := 0</l>
 <l>for Index := 0 to FindEdgeNum by 1</l>
 <c>    * 移动测量对象句柄</c>
 <l>    translate_measure (MeasureHandle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol)</l>
@@ -104,17 +122,19 @@
 <l>    gen_rectangle2 (Rectangle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2)</l>
 <l>    dev_set_color('red')</l>
 <l>    if(is_debug == 1)</l>
-<l>        dev_display (Rectangle) </l>
+<l>        *dev_display (Rectangle) </l>
 <l>    endif</l>
 <c>    * 测量并显示寻到的边界位置点</c>
 <l>    switch(burrs_direction)</l>
 <l>    case 0:</l>
 <c>        *左边界</c>
 <l>        measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'negative', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'positive', 'last', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
 <l>        break</l>
 <l>    case 1:</l>
 <c>        *右边界</c>
 <l>        measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'positive', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        *measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'negative', 'last', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
 <l>        break</l>
 <l>    endswitch</l>
 <c>   </c>
@@ -122,6 +142,12 @@
 <l>    if (MinColumn &gt; ColumnEdge and ColumnEdge &gt; 0)</l>
 <l>        MinColumn := ColumnEdge</l>
 <l>        MinRow := RowEdge</l>
+<l>        BC := ColumnEdgeR</l>
+<l>    endif</l>
+<l>    if (ColumnEdge &gt; 0 and ColumnEdgeR &gt; 0)</l>
+<l>        if (ColumnEdgeR - ColumnEdge &gt; MaxDis)</l>
+<l>            MaxRow := ColumnEdgeR - ColumnEdge</l>
+<l>        endif</l>
 <l>    endif</l>
 <l>    if (MaxColumn &lt; ColumnEdge and ColumnEdge &gt; 0)</l>
 <l>        MaxColumn := ColumnEdge</l>
@@ -135,7 +161,7 @@
 <l>        baseRow := MinRow</l>
 <l>    endif</l>
 <l>    if(is_debug == 1)</l>
-<l>        disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        *disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
 <l>    endif</l>
 <l>    if (burrs_direction == 1)</l>
 <l>        if (ColumnEdge - MinColumn &gt; burrs_limit)</l>
@@ -151,7 +177,8 @@
 <l>    endif</l>
 <l>endfor</l>
 <c></c>
-<l>Distance := (MaxColumn - MinColumn) * zoom_scale</l>
+<l>*Distance := (MaxColumn - MinColumn) * zoom_scale</l>
+<l>Distance := (BC - MinColumn) * zoom_scale -10</l>
 <l>dev_set_color('red')</l>
 <l>if (burrs_direction == 1)</l>
 <l>    disp_cross (WindowHandle, MaxRow, MaxColumn, 25, 0)</l>
