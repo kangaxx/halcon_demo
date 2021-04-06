@@ -4,7 +4,7 @@
 <interface/>
 <body>
 <c>*debug 为1时会打印过程图像</c>
-<l>is_debug := 0</l>
+<l>is_debug := 1</l>
 <c>* [60, 255, 130, 1, 0.76] for edge_burrs_03</c>
 <c>* [220, 255, 80, 0, 0.76] for edge_burrs_04</c>
 <c>* [120, 255, 80, 0, 0.7286] for edge_burrs_05</c>
@@ -17,16 +17,17 @@
 <c>* [60, 255, 50, 0, 0.7286] for edge_burrs_12</c>
 <c>* [220, 255, 50, 0, 0.7286] for edge_burrs_14</c>
 <c>* [220, 255, 50, 0, 0.7286] for edge_burrs_15</c>
-<l>threshold_gray_min := 210</l>
+<l>threshold_gray_min := 90</l>
 <l>threshold_gray_max := 255</l>
+<l>select_region_min := 14200</l>
 <l>burrs_limit := 55</l>
 <c>*毛刺方向， left 左侧 right 右侧 horizontal 横向全部 top上方 bottom下方 vertical 纵向全部</c>
 <l>burrs_direction := 'left'</l>
 <c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
 <l>zoom_scale := 0.7286</l>
-<l>read_image(Image, 'd:/images/7_3.bmp')</l>
+<l>read_image(Image, 'd:/images/8_4.bmp')</l>
 <c>*负极铜片的分切位置可以考虑用红色分量来处理</c>
-<l>is_Bronze_Compose3 := 1</l>
+<l>is_Bronze_Compose3 := 0</l>
 <l>R := Image</l>
 <l>if (is_Bronze_Compose3 == 1)</l>
 <l>    decompose3(Image, R, G, B)</l>
@@ -62,7 +63,7 @@
 <l>*mean_image (ImageReduce, Mean, 25, 25)</l>
 <c>*平滑处理图像</c>
 <l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
-<l>gray_closing_rect (ImageReduce, ImageClosing, 15, 15)</l>
+<l>gray_closing_rect (ImageReduce, ImageClosing, 15, 2)</l>
 <l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
 <c>*亚像素边界</c>
 <l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
@@ -84,7 +85,7 @@
 <c></c>
 <l>connection(Regions, Connects)</l>
 <c></c>
-<l>select_shape(Connects, SelectedRegion, 'area', 'and', 200, 99999)</l>
+<l>select_shape(Connects, SelectedRegion, 'area', 'and', select_region_min, 99999)</l>
 <l>smallest_rectangle2(SelectedRegion, AngleRow, AngleColumn, AnglePhi, AngleL1, AngleL2)</l>
 <c>*打印极片外接矩</c>
 <l>gen_rectangle2(RegionAngle, AngleRow, AngleColumn, AnglePhi, AngleL1, AngleL2)//显示有角度的外接矩形  </l>
