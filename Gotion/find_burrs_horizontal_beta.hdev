@@ -25,7 +25,7 @@
 <l>burrs_direction := 'left'</l>
 <c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
 <l>zoom_scale := 0.7286</l>
-<l>read_image(Image, 'd:/images/8_4.bmp')</l>
+<l>read_image(Image, 'd:/images/8_3.bmp')</l>
 <c>*负极铜片的分切位置可以考虑用红色分量来处理</c>
 <l>is_Bronze_Compose3 := 0</l>
 <l>R := Image</l>
