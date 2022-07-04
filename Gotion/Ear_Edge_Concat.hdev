@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>* This example shows how to use proj_match_points_distortion_ransac to</c>
+<c>* match two images in a mosaicking application.</c>
+<c>* 该例子说明在拼接应用中，如何使用proj_match_points_distortion_ransac算子</c>
+<c>* 拼接两张图片（基于特征点匹配拼接图像）</c>
+<c>* </c>
+<c>* Initialization</c>
+<c>* 初始化</c>
+<l>dev_update_off ()</l>
+<c>* Read and display the images</c>
+<c>* 读取并显示图像</c>
+<l>LeftColStart := 680</l>
+<l>LeftColEnd := 1700</l>
+<l>MidColStart := 100</l>
+<l>MidColEnd := 1800</l>
+<l>RightColStart := 180</l>
+<l>RightColEnd := 1300</l>
+<l>adjustMidX := LeftColEnd - LeftColStart - MidColStart</l>
+<l>adjustRightX := adjustMidX + MidColEnd - RightColStart</l>
+<l>read_image (ImageLeft, 'D:/Images/27_1.bmp')</l>
+<l>read_image (ImageMid, 'D:/Images/27_2.bmp')</l>
+<l>read_image (ImageRight, 'D:/Images/27_3.bmp')</l>
+<l>get_image_size (ImageMid, Width, Height)</l>
+<l>gen_image_const(ImageConcat,'byte', LeftColEnd + MidColEnd + RightColEnd - LeftColStart - MidColStart - RightColStart + 3, Height)</l>
+<l>gen_rectangle1(RegionLeft, 0, LeftColStart, Height - 1, LeftColEnd)</l>
+<l>gen_rectangle1(RegionMid, 0, MidColStart, Height - 1, MidColEnd)</l>
+<l>gen_rectangle1(RegionRight, 0, RightColStart, Height - 1, RightColEnd)</l>
+<l>get_region_points (RegionLeft, LeftRows, LeftColumns)</l>
+<l>get_region_points (RegionMid, MidRows, MidColumns)</l>
+<l>get_region_points (RegionRight, RightRows, RightColumns)</l>
+<l>get_grayval(ImageLeft, LeftRows, LeftColumns, LeftGrayval)</l>
+<l>get_grayval(ImageMid, MidRows, MidColumns, MidGrayval)</l>
+<l>get_grayval(ImageRight, RightRows, RightColumns, RightGrayval)</l>
+<l>set_grayval(ImageConcat, LeftRows, LeftColumns - LeftColStart, LeftGrayval)</l>
+<l>set_grayval(ImageConcat, MidRows, MidColumns + adjustMidX, MidGrayval)</l>
+<l>set_grayval(ImageConcat, RightRows, RightColumns + adjustRightX, RightGrayval)</l>
+<l>dev_close_window ()</l>
+<l>dev_open_window (0, 0, 640, 480, 'white', WindowHandle)</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<l>dev_display (ImageConcat)</l>
+<c></c>
+<c></c>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

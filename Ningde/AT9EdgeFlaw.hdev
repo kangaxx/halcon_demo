@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>//AT9边缘缺陷检测</c>
+<c></c>
+<l>dev_clear_window()</l>
+<l>read_image(ImageROI, 'd:/Images/at9_0_10.jpg')</l>
+<l>threshold(ImageROI, RegionMetal, 200, 255)</l>
+<l>median_image(ImageROI, ImageGauss,'circle', 3, 'mirrored')</l>
+<l>dyn_threshold (ImageROI, ImageGauss, DynRegion, 30, 'light')</l>
+<c></c>
+<l>closing_rectangle1(DynRegion, DynRegion, 2, 4)</l>
+<l>union2(RegionMetal, DynRegion, UnionRegion)</l>
+<l>connection(UnionRegion, UnionRegions)</l>
+<c></c>
+<l>select_shape(UnionRegions, SelectedRegions, 'area', 'and', 6, 24000)</l>
+<l>dev_display(SelectedRegions)</l>
+<l>stop()</l>
+<c></c>
+<c></c>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

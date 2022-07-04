@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>*卷绕项目边脚法效果演示代码</c>
+<l>min_ear_row := 400</l>
+<l>max_ear_row := 750</l>
+<l>min_ear_col := 450</l>
+<l>max_ear_col := 2250</l>
+<c></c>
+<l>for Index := 1 to 2 by 1</l>
+<c>    </c>
+<l>read_image(Image, 'd:/images/trigger_concat_' + Index +'.jpg')</l>
+<c></c>
+<l>get_image_size (Image, Width, Height)</l>
+<c></c>
+<c>* 显示窗口初始化</c>
+<l>dev_close_window ()</l>
+<l>dev_update_off ()</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>dev_display(Image)</l>
+<l>gen_rectangle1(RoiEar, min_ear_row, min_ear_col, max_ear_row, max_ear_col)</l>
+<l>reduce_domain(Image, RoiEar, Image)</l>
+<c></c>
+<c>* </c>
+<l>dev_update_off ()</l>
+<l>Dark := 100</l>
+<l>ackground := 175</l>
+<l>Light := 250</l>
+<l>Angle := rad(45)</l>
+<l>Size := 3</l>
+<c></c>
+<c>* </c>
+<c>* Sojka interest points detector</c>
+<l>points_sojka (Image, 11, 2.5, 0.75, 2, 90, 1.5, 'true', RowSojka, ColSojka)</l>
+<l>gen_cross_contour_xld (CrossSojka, RowSojka, ColSojka, Size, Angle)</l>
+<l>dev_display (Image)</l>
+<l>dev_display (CrossSojka)</l>
+<c></c>
+<l>count_obj(CrossSojka, crossNum)</l>
+<l>disp_message (WindowHandle, 'Sojka interest points detector, cross num :' + crossNum, 'window', 12, 12, 'black', 'true')</l>
+<l>disp_continue_message (WindowHandle, 'black', 'true')</l>
+<l>stop ()</l>
+<l>endfor</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

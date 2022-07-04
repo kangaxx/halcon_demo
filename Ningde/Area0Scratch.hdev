@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image (image, 'D:/Images/scratch01.jpg')</l>
+<l>gen_rectangle1(ROI, 0, 9900, 2600, 12000)</l>
+<l>reduce_domain(image, ROI, ImageReduced)</l>
+<l>get_image_size(ImageReduced, Width, Height)</l>
+<l>dev_open_window_fit_image (ImageReduced, 0, 0, Width, Width, WindowID)</l>
+<l>dev_display(ImageReduced)</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

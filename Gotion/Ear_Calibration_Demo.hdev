@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>**卷绕项目面阵相机标定数据生成及使用</c>
+<l>read_image (image, 'D:/Images/calibration_demo_2.jpg')</l>
+<l>get_image_size(image, Width, Height)</l>
+<l>threshold(image, region, 0, 50)</l>
+<l>connection(region, ConnectedRegions)</l>
+<c>*找到数组中最大的上边界，和最小的下边界，用来截取出一个标定中心区域</c>
+<l>smallest_rectangle1(ConnectedRegions, Row1, Column1, Row2, Column2)</l>
+<l>tuple_max(Row1, RowTop)</l>
+<l>tuple_min(Row2, RowBottom)</l>
+<l>gen_rectangle1(Rectangle, RowTop, 0, RowBottom, Width)</l>
+<l>reduce_domain(image, Rectangle, ImageReduced)</l>
+<c></c>
+<c>*在reduce过得图像中重新处理</c>
+<l>threshold(ImageReduced, regionReduced, 0, 50)</l>
+<l>connection(regionReduced, ConnectedRegionsReduced)</l>
+<l>count_obj(ConnectedRegionsReduced, Number)</l>
+<c>*求得中心点，用于排序</c>
+<l>smallest_rectangle1(ConnectedRegionsReduced, RowReduce1, ColumnReduce1, RowReduce2, ColumnReduce2)</l>
+<c></c>
+<l>tuple_sort_index(ColumnReduce1, Indices)</l>
+<l>ColumnReduce1 := subset(ColumnReduce1, Indices)</l>
+<l>for I:= 0 to Number - 1 by 1</l>
+<l>      select_shape(ConnectedRegionsReduced, RegionBar, 'column1', 'and', ColumnReduce1[I], ColumnReduce1[I])</l>
+<l>      gen_contour_region_xld(RegionBar, Contours, 'border')</l>
+<l>      get_contour_xld(Contours, RowXld, ColXld)</l>
+<l>      tuple_sort_index(RowXld ,IndicesXld)</l>
+<l>      ColXld := subset(ColXld, IndicesXld)</l>
+<l>      stop()</l>
+<l>endfor</l>
+<c></c>
+<c></c>
+<c></c>
+<c></c>
+<c></c>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

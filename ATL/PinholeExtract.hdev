@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.1.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>dev_close_window()</l>
+<l>dev_update_off()</l>
+<c></c>
+<l>Path := 'D:/文件/隔膜-测试/'</l>
+<l>ImageName := '测试1'</l>
+<l>read_image(Image, ImageName + '.jpg')</l>
+<l>rgb1_to_gray (Image, Image)</l>
+<c></c>
+<l>get_image_size (Image, Width, Height)</l>
+<l>dev_open_window(0,0,round(Width*2),round(Height*2),'black',WindowID1)</l>
+<l>dev_display(Image)</l>
+<c></c>
+<l>D := 5</l>
+<l>mean_image (Image, ImageMean, D*2+1, D*2+1)</l>
+<l>dyn_threshold (Image, ImageMean, RegionDynThresh, 100, 'light')</l>
+<l>connection (RegionDynThresh, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, 'area', 'and', 3, 999)</l>
+<l>area_center (SelectedRegions, Area, Row, Column)</l>
+<c></c>
+<c>* 获取亚像素面积</c>
+<l>AreaSubPix := []</l>
+<l>for Index := 0 to |Area|-1 by 1</l>
+<l>    gen_rectangle2 (ROI, Row[Index], Column[Index], 0, 8, 8)</l>
+<l>    reduce_domain (Image, ROI, ImageReduced)</l>
+<l>    crop_domain (ImageReduced, ImagePart)</l>
+<l>    gauss_filter (ImagePart, ImageGauss, 3)</l>
+<c>    * 指定阈值</c>
+<l>*     threshold_sub_pix (ImageGauss, Border, 90)</l>
+<c>    * 自动阈值</c>
+<l>*     intensity (ImageGauss, ImageGauss, Mean, Deviation)</l>
+<l>*     threshold_sub_pix (ImageGauss, Border, Mean+25)</l>
+<c>    * 使用edges_sub_pix</c>
+<l>    edges_sub_pix (ImageGauss, Edges, 'canny',1.2, 20, 40)</l>
+<l>    union_adjacent_contours_xld (Edges, UnionContours, 10, 1, 'attr_keep')</l>
+<l>    close_contours_xld (UnionContours, Border)</l>
+<c>    </c>
+<l>    area_center_xld (Border, Area1, Row3, Column3, PointOrder)</l>
+<l>*     if (|Area1|&gt;1)</l>
+<l>*         stop ()</l>
+<l>*     endif</l>
+<l>    AreaSubPix := [AreaSubPix, max(Area1)]</l>
+<l>endfor</l>
+<c></c>
+<c>* 在图像中绘制一条直线，图像将旋转至使得该直线竖直的位置，直线起点在上，终点在下。</c>
+<c>* 基于旋转后的图像对之前的检出针孔进行排序</c>
+<l>disp_message (WindowID1, '绘制目标图像中的竖直方向直线', 'window', 12, 12, 'black', 'true')</l>
+<l>draw_line (WindowID1, Row1, Column1, Row2, Column2)</l>
+<c></c>
+<l>ATan := atan((Column2-Column1)/(Row2-Row1))</l>
+<l>Angle := deg(ATan)</l>
+<l>if (Row2 &lt; Row1)</l>
+<l>    Angle := Angle + 180</l>
+<l>endif</l>
+<l>hom_mat2d_identity (HomMat2DIdentity)</l>
+<l>hom_mat2d_rotate (HomMat2DIdentity, rad(Angle), round(Width/2), round(Height/2), HomMat2DRotate)</l>
+<l>affine_trans_point_2d (HomMat2DRotate, Column, Row, Qx, Qy)</l>
+<l>* disp_cross (WindowID1, Qy, Qx, 6, 0)</l>
+<l>tuple_sort_index (Qy, Indices)</l>
+<l>AreaSorted := AreaSubPix[Indices]</l>
+<l>RowSorted := Row[Indices]</l>
+<l>ColumnSorted := Column[Indices]</l>
+<c></c>
+<l>for Index := 0 to |AreaSorted|-1 by 1</l>
+<l>    dev_disp_text ('针孔' + (Index + 1) + '\n面积:' + AreaSorted[Index]$'.1f', 'image', \
+                  RowSorted[Index], ColumnSorted[Index], 'red', [], [])</l>
+<l>endfor</l>
+<c></c>
+<c>* 写CSV文件</c>
+<l>get_system_time (MSecond, Second, Minute, Hour, Day, YDay, Month, Year)</l>
+<l>DayString := Month$'02d'+ Day$'02d'</l>
+<l>TimeString := Hour$'02d' + Minute$'02d' + Second$'02d'</l>
+<c></c>
+<l>DataName := ImageName + '_' + DayString + '_' + TimeString + '.csv'</l>
+<l>open_file( DataName,'output', FileHandle)</l>
+<l>fwrite_string (FileHandle,'Index,Row,Column,Area')</l>
+<l>fnew_line (FileHandle)</l>
+<l>for Index := 0 to |AreaSorted|-1 by 1</l>
+<l>    fwrite_string (FileHandle, (Index+1) + ',')</l>
+<l>    fwrite_string (FileHandle, RowSorted[Index] + ',')</l>
+<l>    fwrite_string (FileHandle, ColumnSorted[Index] + ',')</l>
+<l>    fwrite_string (FileHandle, AreaSorted[Index] + ',')</l>
+<l>    fnew_line (FileHandle)</l>
+<l>endfor</l>
+<l>close_file (FileHandle)</l>
+<c></c>
+<l>dev_update_on()</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>//read_image (Image20210820102920L70, 'C:/Users/Gu Xinxin/Downloads/卷绕机极耳图片8.20/Image__2021-08-20__10-29-20--L70.bmp')</c>
+<c>//edges_sub_pix(Image20210820102920L70, edgesL70, 'lanser2',0.5, 8, 50)</c>
+<c>//dev_clear_window()</c>
+<c>//dev_display(edgesL70)</c>
+<c>//stop()</c>
+<l>read_image (Image231, 'D:/Images/23_1.bmp')</l>
+<c></c>
+<l>gen_rectangle1(ROI, 600, 800, 980, 1200)</l>
+<l>reduce_domain(Image231, ROI, ImageReduce)</l>
+<c></c>
+<c>//roi (980,460) (1150, 1000)</c>
+<c>//read_image (Image20210819174226, 'C:/Users/Gu Xinxin/Desktop/卷绕/Image__2021-08-02__16-32-27.bmp')</c>
+<c>//read_image (Image20210819174226, 'C:/Users/Gu Xinxin/Desktop/Image__2021-08-19__17-42-26.bmp')</c>
+<c>//edges_sub_pix(Image20210819174226, edges226, 'lanser2',0.5, 4, 50)</c>
+<c>//segment_contours_xld (edges226, ContoursSplit, 'lines', 5, 4, 2)</c>
+<c>//count_obj (ContoursSplit, Number)</c>
+<l>binary_threshold (ImageReduce, Region, 'max_separability', 'dark', UsedThreshold)</l>
+<l>connection (Region, ConnectedRegions)</l>
+<l>closing_circle(ConnectedRegions, RegionClosing, 5)</l>
+<l>dev_set_line_width (3)</l>
+<c>*提取线条</c>
+<l>select_obj (ConnectedRegions, ObjectSelected, 1)</l>
+<l>get_region_polygon (ObjectSelected, 5, Rows1, Columns1)</l>
+<c>*提取方块</c>
+<l>select_obj (ConnectedRegions, ObjectSelected, 2)</l>
+<l>get_region_polygon (ObjectSelected, 5, Rows2, Columns2)</l>
+<c>*显示线条上的拐点</c>
+<l>gen_cross_contour_xld (Cross, Rows1, Columns1, 30, 0.785398)</l>
+<c>*显示方块上的拐点</c>
+<l>gen_cross_contour_xld (Cross, Rows2, Columns2, 30, 0.785398)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

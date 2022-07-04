@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>*debug 为1时会打印过程图像</c>
+<l>is_debug := 1</l>
+<l>pixel2um := 1</l>
+<l>min_edge_row := 70</l>
+<l>max_edge_row := 700</l>
+<l>min_edge_col := 70</l>
+<l>max_edge_col := 850</l>
+<l>*min_edge_col := 3800</l>
+<l>*max_edge_col := 3950</l>
+<l>min_ear_row := 370</l>
+<l>max_ear_row := 750</l>
+<l>min_ear_col := 500</l>
+<l>*max_ear_col := 950</l>
+<l>threshold_gray_min := 100</l>
+<l>threshold_gray_max := 255</l>
+<c>* 方向， 0左侧， 1,右侧</c>
+<l>burrs_direction := 0</l>
+<c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
+<l>zoom_scale := 0.7286</l>
+<l>read_image(Image, 'd:/images/trigger_concat_0.jpg')</l>
+<c></c>
+<l>get_image_size (Image, Width, Height)</l>
+<c></c>
+<c>* **测量变量初始化**</c>
+<c>* 第一个测量对象轮廓线中心点行坐标</c>
+<l>MeasureStartRow := min_edge_row</l>
+<c>* 第一个测量对象轮廓线中心点列坐标</c>
+<l>MeasureStartCol := (min_edge_col + max_edge_col) / 2</l>
+<c>* 测量对象角度（90度是1.57079， 0°是0）</c>
+<l>MeasurePhi := 0</l>
+<c>* 测量对象长轴</c>
+<l>MeasureLength1 := (max_edge_col - min_edge_col) / 2</l>
+<c>* 测量对象短轴</c>
+<l>MeasureLength2 := 1</l>
+<c>* 寻边个数</c>
+<l>FindEdgeNum := (max_edge_row - min_edge_row) / MeasureLength2 / 2</l>
+<c>* 显示窗口初始化</c>
+<l>dev_close_window ()</l>
+<l>dev_update_off ()</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>dev_display(Image)</l>
+<l>stop()</l>
+<l>gen_rectangle1(RoiEdge, min_edge_row, min_edge_col, max_edge_row, max_edge_col)</l>
+<l>*gen_rectangle1(RoiEar, min_ear_row, min_ear_col, max_ear_row, max_ear_col)</l>
+<l>reduce_domain(Image, RoiEdge, ImageReduce)</l>
+<c></c>
+<l>emphasize (ImageReduce, ImageEmphasize, Width, Height, 1.5)</l>
+<l>mean_image (ImageEmphasize, Mean, 25, 25)</l>
+<c>*平滑处理图像</c>
+<l>gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (ImageOpening, ImageClosing, 2, 2)</l>
+<c></c>
+<c></c>
+<c>*亚像素边界</c>
+<l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
+<c></c>
+<l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
+<c></c>
+<c>*斜率计算</c>
+<c></c>
+<l>threshold(ImageClosing, Regions, threshold_gray_min, threshold_gray_max)</l>
+<l>connection(Regions, Connects)</l>
+<l>select_shape(Connects, SelectedRegion, 'area', 'and', 200, 999999)</l>
+<l>region_to_bin(SelectedRegion, ImageBin, 15, 220, Width, Height)</l>
+<c></c>
+<l>dev_set_line_width (2)</l>
+<l>dev_set_draw ('margin')</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<c></c>
+<c>* 灰度值闭运算消除小引脚</c>
+<l>get_image_size(ImageBin, ImageWidth, ImageHeight)</l>
+<c>* 生成测量对象句柄</c>
+<c>*插值算法支持bilinear， bicubic, nearest_neighbor</c>
+<l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, Width, Height, 'nearest_neighbor', MeasureHandle)</l>
+<c></c>
+<l>MinColumn := 99999</l>
+<l>MinRow := 0</l>
+<l>MaxColumn := 0</l>
+<l>MaxRow := 0</l>
+<l>MaxDis := 0</l>
+<l>for Index := min_edge_row to max_edge_row by 1</l>
+<c>    * 移动测量对象句柄</c>
+<l>    translate_measure (MeasureHandle,Index, MeasureStartCol)</l>
+<c>    * 根据测量变量生成Rectangle2（用于可视化，可注释掉）</c>
+<l>    gen_rectangle2 (Rectangle, Index, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2)</l>
+<l>    dev_set_color('red')</l>
+<l>    if(is_debug == 1)</l>
+<l>        dev_display (Rectangle) </l>
+<l>    endif</l>
+<c>    * 测量并显示寻到的边界位置点</c>
+<l>    switch(burrs_direction)</l>
+<l>    case 0:</l>
+<c>        *左边界</c>
+<l>        measure_pos (ImageBin, MeasureHandle, 1, 30, 'negative', 'first', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        *measure_pos (ImageBin, MeasureHandle, 1, 30, 'positive', 'last', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
+<c></c>
+<l>        break</l>
+<l>    case 1:</l>
+<c>        *右边界</c>
+<l>        measure_pos (ImageBin, MeasureHandle, 1, 30, 'positive', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        *measure_pos (ImageBinClose, MeasureHandle, 1, 30, 'negative', 'last', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
+<l>        break</l>
+<l>    endswitch</l>
+<c>   </c>
+<c>    * 显示寻到的边界位置点</c>
+<l>    if (MinColumn &gt; ColumnEdge and ColumnEdge &gt; 0)</l>
+<l>        MinColumn := ColumnEdge</l>
+<l>        MinRow := RowEdge</l>
+<l>    endif</l>
+<l>    if (MaxColumn &lt; ColumnEdge and ColumnEdge &gt; 0)</l>
+<l>        MaxColumn := ColumnEdge</l>
+<l>        MaxRow := RowEdge</l>
+<l>    endif</l>
+<l>    dev_set_color ('blue')   </l>
+<l>    if(is_debug == 1)</l>
+<l>        disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>    endif</l>
+<l>endfor</l>
+<c></c>
+<c></c>
+<l>dev_set_color('green')</l>
+<l>if (burrs_direction == 1)</l>
+<l>    disp_cross (WindowHandle, MaxRow, MaxColumn, 25, 0)</l>
+<l>else</l>
+<l>    disp_cross (WindowHandle, MinRow, MinColumn, 25, 0)</l>
+<l>endif</l>
+<l>stop()</l>
+<c>* 关闭测量对象</c>
+<l>close_measure (MeasureHandle)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

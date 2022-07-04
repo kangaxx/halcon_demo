@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>cross_color_type := 0 </l>
+<c>*cross_color_type : 0 - 十字颜色是黑色的，背景是白色的； 1 - 十字颜色是白色的，背景是黑色的</c>
+<l>threshold_value := 180</l>
+<l>dev_close_window()</l>
+<l>for Index := 1 to 2 by 1</l>
+<l>    read_image(Image, 'D:/Images/jmj0' + Index +'.bmp')</l>
+<c></c>
+<l>    dev_close_window()</l>
+<l>    if (Index = 1)</l>
+<l>        cross_color_type := 0</l>
+<l>    else</l>
+<l>        cross_color_type := 1</l>
+<l>    endif</l>
+<c>    </c>
+<l>    if (cross_color_type = 0)</l>
+<c>        *cross_color_type : 0 - 十字颜色是黑色的，背景是白色的</c>
+<l>        threshold(Image,Region, 0, threshold_value)</l>
+<l>    elseif(cross_color_type = 1)</l>
+<c>        *cross_color_type : 1 - 十字颜色是白色的，背景是黑色的</c>
+<l>        threshold(Image,Region, threshold_value, 255)</l>
+<l>    endif</l>
+<l>    opening_circle(Region, RegionOpening, 2)</l>
+<l>    connection(RegionOpening, ConnectedRegions)</l>
+<l>    select_shape(ConnectedRegions, SelectedRegions, 'area', 'and', 30000, 99999)</l>
+<l>    closing_circle(SelectedRegions, SelectedRegions, 25)</l>
+<l>    skeleton(SelectedRegions, Skeleton)</l>
+<l>    gen_contours_skeleton_xld (Skeleton, Contours, 1, 'generalize1')</l>
+<l>    select_shape_xld (Contours, SelectedXLD, 'contlength', 'and', 100, 900)</l>
+<l>    gen_region_contour_xld (SelectedXLD, Region1, 'filled')</l>
+<l>    dilation_rectangle1 (Region1, RegionDilation, 18, 18)</l>
+<l>    dev_open_window_fit_image(Image,0, 0, -1, -1, WindowHandle)</l>
+<c></c>
+<l>    count_obj (RegionDilation, Number)</l>
+<c>    </c>
+<l>    select_obj (RegionDilation, ObjectSelected, 1)</l>
+<l>    stop()</l>
+<l>    for i := 2 to 4 by 1</l>
+<l>        select_obj (RegionDilation, ObjectSelected1, i)</l>
+<l>        intersection (ObjectSelected, ObjectSelected1, RegionIntersection)</l>
+<l>    endfor</l>
+<l>    area_center (RegionIntersection, Area, Row, Column)</l>
+<l>    gen_cross_contour_xld (Cross, Row, Column, 20, 0)</l>
+<l>    dev_set_color('green')</l>
+<l>    dev_display(Cross)</l>
+<l>    stop()</l>
+<l>    dev_close_window()</l>
+<l>endfor</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

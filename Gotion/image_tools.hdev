@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>*debug 为1时会打印过程图像</c>
+<l>is_debug := 1</l>
+<l>threshold_gray_min := 90</l>
+<l>threshold_gray_max := 255</l>
+<l>select_region_min := 14200</l>
+<l>burrs_limit := 55</l>
+<c>*预设极片宽度(包含允许的误差）</c>
+<l>polesWidth := 15</l>
+<c>*毛刺方向， 0 , horizontal(horiz) 横向全部 1, vertical(vert) 纵向全部</c>
+<l>burrs_direction := 'horiz'</l>
+<c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
+<l>zoom_scale := 0.7286</l>
+<l>read_image(Image, 'd:/images/la_alert_1.jpg')</l>
+<l>dev_display(Image)</l>
+<l>stop()</l>
+<l>threshold(Image, Regions,0 , 55)</l>
+<c></c>
+<l>connection(Regions, Connects)</l>
+<c></c>
+<l>select_shape(Connects, SelectedRegion, 'area', 'and', select_region_min, 99999)</l>
+<l>get_image_size(Image, Width, Height)</l>
+<l>region_to_bin(SelectedRegion, ImageBin, 255, 50, Width, Height)</l>
+<l>dev_display(ImageBin)</l>
+<l>write_image(ImageBin, 'bmp', 0, 'd:/images/11_2.jpg')</l>
+<l>stop()</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+<procedure name="caculator_centor">
+<interface/>
+<body>
+<l>return ()</l>
+</body>
+<docu id="caculator_centor">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

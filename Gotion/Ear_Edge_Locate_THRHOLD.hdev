@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>gen_rectangle1(R, 470, 1200, 750, 1600)</l>
+<c></c>
+<l>for Index := 1 to 200 by 1</l>
+<c>    </c>
+<l>read_image(Image, 'd:/images/trigger_concat_' + Index +'.jpg')</l>
+<l>get_image_size(Image, Width, Height)</l>
+<l>reduce_domain(Image,R, ImageReduced)</l>
+<c>* 显示窗口初始化</c>
+<l>dev_close_window ()</l>
+<l>dev_update_off ()</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<l>dev_display(Image)</l>
+<l>stop()</l>
+<l>threshold(ImageReduced, Region, 160, 255)</l>
+<l>connection(Region, RegionConn)</l>
+<l>select_shape(RegionConn, SelectedRegions, 'area', 'and', 1200, 99999)</l>
+<l>region_to_bin(SelectedRegions, BinImage, 255, 0, Width, Height)</l>
+<l>points_sojka (BinImage, 11, 2.5, 0.75, 2, 90, 1.5, 'true', RowSojka, ColSojka)</l>
+<l>Dark := 100</l>
+<l>ackground := 175</l>
+<l>Light := 250</l>
+<l>Angle := rad(45)</l>
+<l>Size := 3</l>
+<l>gen_cross_contour_xld (CrossSojka, RowSojka, ColSojka, Size, Angle)</l>
+<l>dev_display (Image)</l>
+<l>dev_display (CrossSojka)</l>
+<l>stop()</l>
+<l>endfor</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

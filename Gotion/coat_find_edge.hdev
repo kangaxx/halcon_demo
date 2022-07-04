@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image (image, 'D:/Images/find_edge_2.jpg')</l>
+<l>regiongrowing(image, Regions, 5, 5, 15, 100)</l>
+<l>count_obj(Regions, Number)</l>
+<c></c>
+<l>stop()</l>
+<l>for I := 1 to Number by 1</l>
+<l>    select_obj(Regions, ObjectSelected, I)</l>
+<l>    intensity(ObjectSelected, image, Mean, Deviation)</l>
+<l>    stop()</l>
+<l>endfor</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>*debug 为1时会打印过程图像</c>
+<l>is_debug := 1</l>
+<l>threshold_gray_min := 90</l>
+<l>threshold_gray_max := 255</l>
+<l>select_region_min := 14200</l>
+<l>burrs_limit := 55</l>
+<c>*预设极片宽度(包含允许的误差）</c>
+<l>polesWidth := 15</l>
+<c>*毛刺方向， 0 , horizontal(horiz) 横向全部 1, vertical(vert) 纵向全部</c>
+<l>burrs_direction := 'horiz'</l>
+<c>*比例尺, 40*1.1镜头是0.76， 该镜头加两个环是0.728624</c>
+<l>zoom_scale := 0.7286</l>
+<l>read_image(Image, 'd:/images/11_2.bmp')</l>
+<c>*负极铜片的分切位置可以考虑用红色分量来处理</c>
+<l>is_Bronze_Compose3 := 0</l>
+<l>R := Image</l>
+<l>if (is_Bronze_Compose3 == 1)</l>
+<l>    decompose3(Image, R, G, B)</l>
+<l>endif</l>
+<l>get_image_size (R, Width, Height)</l>
+<l>gray_closing_rect(R, R, 2, 2)</l>
+<c>* $第一步 查找极片区域</c>
+<c>* 查找亚像素边界</c>
+<c></c>
+<c>* **测量变量初始化**</c>
+<c>* 第一个测量对象轮廓线中心点行坐标</c>
+<l>MeasureStartRow := 0</l>
+<c>* 第一个测量对象轮廓线中心点列坐标</c>
+<l>if (burrs_direction == 'horiz')</l>
+<l>    MeasureStartRow := 0</l>
+<l>    MeasureStartCol := Width/2</l>
+<l>    MeasurePhi := 0</l>
+<c>    * 测量对象长轴</c>
+<l>    MeasureLength1 := Width</l>
+<c>    * 测量对象短轴</c>
+<l>    MeasureLength2 := 1</l>
+<c>    * 寻边个数</c>
+<l>    FindEdgeNum := Height / MeasureLength2 / 2</l>
+<l>else</l>
+<l>    MeasureStartRow := Height/2</l>
+<l>    MeasureStartCol := 0</l>
+<l>    MeasurePhi := 1.57079632675</l>
+<l>    MeasureLength1 := Height</l>
+<l>    MeasureLength2 := 1</l>
+<c>    * 寻边个数</c>
+<l>    FindEdgeNum := Width / MeasureLength2 / 2</l>
+<l>endif</l>
+<c></c>
+<c>* 显示窗口初始化</c>
+<l>dev_close_window ()</l>
+<l>dev_update_off ()</l>
+<c>*part 1 寻找极片区域</c>
+<l>gen_rectangle1(ROI, 0, 0, Height, Width)</l>
+<l>reduce_domain(R, ROI, ImageReduce)</l>
+<l>*emphasize (ImageReduce, ImageEmphasize, Width, Height, 1.5)</l>
+<l>*mean_image (ImageReduce, Mean, 25, 25)</l>
+<c>*平滑处理图像</c>
+<l>*gray_opening_rect(Mean, ImageOpening, 2, 2)</l>
+<l>gray_closing_rect (ImageReduce, ImageClosing, 15, 2)</l>
+<l>dev_open_window_fit_image (Image, 0, 0, -1, -1, WindowHandle)</l>
+<c>*亚像素边界</c>
+<l>*edges_sub_pix(Image, Edges, 'lanser2', 0.5, 8, 50)</l>
+<c></c>
+<l>*dyn_threshold (ImageClosing, Mean, RegionsDyn, 3, 'light')</l>
+<c></c>
+<l>if (is_debug &gt; 0)</l>
+<l>    dev_display(ImageClosing)</l>
+<l>    stop()</l>
+<l>endif</l>
+<l>threshold (ImageClosing, Regions, threshold_gray_min, threshold_gray_max)</l>
+<l>if (is_debug &gt; 0)</l>
+<l>dev_display(Image)</l>
+<l>dev_display(Regions)</l>
+<l>stop()</l>
+<l>dev_clear_window()</l>
+<l>endif</l>
+<c>*计算极片倾斜度</c>
+<c></c>
+<l>connection(Regions, Connects)</l>
+<c></c>
+<l>select_shape(Connects, SelectedRegion, 'area', 'and', select_region_min, 99999)</l>
+<l>smallest_rectangle2(SelectedRegion, AngleRow, AngleColumn, AnglePhi, AngleL1, AngleL2)</l>
+<c>*打印极片外接矩</c>
+<l>gen_rectangle2(RegionAngle, AngleRow, AngleColumn, AnglePhi, AngleL1, AngleL2)//显示有角度的外接矩形  </l>
+<l>if (is_debug &gt; 0)</l>
+<l>    dev_clear_window()</l>
+<l>    dev_display(RegionAngle)</l>
+<l>    stop()</l>
+<l>endif</l>
+<l>region_to_bin(SelectedRegion, ImageBin, 255, 50, Width, Height)</l>
+<c></c>
+<l>rotateAngle := 90 * (1.57079632675 - AnglePhi) / 1.57079632675</l>
+<l>if (rotateAngle[0] &gt; 90)</l>
+<l>    rotateAngle[0] := rotateAngle[0] - 180</l>
+<l>endif</l>
+<l>rotate_image(ImageBin, ImageRotate,  rotateAngle[0], 'constant')</l>
+<c></c>
+<c>*图片选装后会有黑边，另外选中区域现在是白色，需要去边并且做负片运算</c>
+<l>threshold(ImageRotate, RegionRotate, 128, 255)</l>
+<l>region_to_bin(RegionRotate, BinImage, 20, 220, Width, Height)</l>
+<l>dev_clear_window()</l>
+<l>dev_open_window_fit_image(BinImage, 0, 0, -1, -1, WindowHandle)</l>
+<c></c>
+<c></c>
+<c></c>
+<l>dev_set_line_width (2)</l>
+<l>dev_set_draw ('margin')</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<c></c>
+<c>* 灰度值闭运算消除小引脚</c>
+<c></c>
+<c></c>
+<c>* 生成测量对象句柄</c>
+<l>dev_open_window_fit_image (ImageRotate, 0, 0, -1, -1, WindowHandle)</l>
+<l>dev_set_line_width (2)</l>
+<l>dev_set_draw ('margin')</l>
+<l>set_display_font (WindowHandle, 16, 'mono', 'true', 'false')</l>
+<c>*插值算法支持bilinear， bicubic, nearest_neighbor</c>
+<l>gen_measure_rectangle2 (MeasureStartRow, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2, Width, Height, 'nearest_neighbor', MeasureHandle)</l>
+<c>*打印旋转后的原图</c>
+<c></c>
+<l>rotate_image(Image, ImageShow, rotateAngle[0], 'constant')</l>
+<l>if (is_debug &gt; 0)</l>
+<l>    dev_display(BinImage)</l>
+<l>    stop()</l>
+<l>endif</l>
+<l>dev_display(ImageShow)</l>
+<l>stop()</l>
+<l>baseRow := 0</l>
+<l>MinColumn := 99999</l>
+<l>MinRow := 0</l>
+<l>MaxColumn := 0</l>
+<l>MaxRow := 0</l>
+<l>MaxWidth := 0</l>
+<l>AvgWidthTotal := 0</l>
+<l>AvgCount := 0</l>
+<l>baseColumn := 0</l>
+<c>*统计中心点</c>
+<l>centerPointValue := 0</l>
+<c></c>
+<l>for Index := 0 to FindEdgeNum by 1</l>
+<c>    * 移动测量对象句柄</c>
+<l>    translate_measure (MeasureHandle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol)</l>
+<c>    * 根据测量变量生成Rectangle2（用于可视化，可注释掉）</c>
+<l>    gen_rectangle2 (Rectangle, MeasureStartRow  + 2 * MeasureLength2 * Index, MeasureStartCol, MeasurePhi, MeasureLength1, MeasureLength2)</l>
+<l>    dev_set_color('red')</l>
+<l>    if(is_debug &gt; 2)</l>
+<l>        dev_display (Rectangle) </l>
+<l>    endif</l>
+<c>    * 测量并显示寻到的边界位置点</c>
+<l>    if (burrs_direction == 'horiz')</l>
+<c>        *左边界</c>
+<l>        measure_pos (BinImage, MeasureHandle, 1, 30, 'negative', 'first', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        measure_pos (BinImage, MeasureHandle, 1, 30, 'positive', 'last', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
+<l>        dev_set_color('green')</l>
+<l>        disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>        dev_set_color('red')</l>
+<l>        disp_cross (WindowHandle, RowEdgeR, ColumnEdgeR, 20, 0)</l>
+<l>    else</l>
+<c>        *右边界</c>
+<l>        measure_pos (BinImage, MeasureHandle, 1, 30, 'positive', 'last', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>        measure_pos (BinImage, MeasureHandle, 1, 30, 'negative', 'first', RowEdgeR, ColumnEdgeR, Amplitude, Distance)</l>
+<l>    endif</l>
+<c>   </c>
+<c>    * 显示寻到的边界位置点</c>
+<l>    if (burrs_direction == 'left')</l>
+<l>        if (MaxWidth &lt; abs(ColumnEdge - ColumnEdgeR) and ColumnEdge &gt; 0)</l>
+<l>            MaxWidth := abs(ColumnEdge - ColumnEdgeR)</l>
+<l>            MinColumn := ColumnEdge</l>
+<l>            MaxColumn := ColumnEdgeR</l>
+<l>            MinRow := RowEdge</l>
+<l>            MaxRow := RowEdgeR</l>
+<l>            baseColumn := ColumnEdgeR</l>
+<l>        endif</l>
+<l>    else</l>
+<l>        if (MaxWidth &lt; abs(ColumnEdge - ColumnEdgeR) and ColumnEdge &gt; 0)</l>
+<l>            MaxWidth := abs(ColumnEdge - ColumnEdgeR)</l>
+<l>            MinColumn := ColumnEdgeR</l>
+<l>            MaxColumn := ColumnEdge</l>
+<l>            MinRow := RowEdge</l>
+<l>            MaxRow := RowEdgeR</l>
+<l>            baseColumn := ColumnEdgeR</l>
+<l>        endif</l>
+<l>    endif</l>
+<l>    if(is_debug &gt; 1)</l>
+<l>        dev_set_color('green')</l>
+<l>        disp_cross (WindowHandle, RowEdge, ColumnEdge, 20, 0)</l>
+<l>    endif</l>
+<l>    if (ColumnEdge != [])</l>
+<l>        AvgWidthTotal := abs(ColumnEdge - ColumnEdgeR) + AvgWidthTotal</l>
+<l>        AvgCount := AvgCount + 1</l>
+<l>    endif</l>
+<l>endfor</l>
+<c></c>
+<l>*Distance := (MaxColumn - MinColumn) * zoom_scale</l>
+<l>AvgWidth := 5</l>
+<l>if (burrs_direction == 'left')</l>
+<l>    Distance := (baseColumn - MinColumn - AvgWidth) * zoom_scale</l>
+<l>else</l>
+<l>    Distance := (MaxColumn - baseColumn - AvgWidth) * zoom_scale</l>
+<l>endif</l>
+<l>dev_set_color('red')</l>
+<l>if (burrs_direction == 'right')</l>
+<l>    disp_cross (WindowHandle, MaxRow, MaxColumn, 25, 0)</l>
+<l>else</l>
+<l>    disp_cross (WindowHandle, MinRow, MinColumn, 25, 0)</l>
+<l>endif</l>
+<l>dev_disp_text ('最大毛刺凸起: ' + Distance + 'um', 'image', 50, 50, 'black', [], [])</l>
+<l>stop()</l>
+<c></c>
+<c>* 关闭测量对象</c>
+<l>close_measure (MeasureHandle)</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+<procedure name="caculator_centor">
+<interface/>
+<body>
+<l>return ()</l>
+</body>
+<docu id="caculator_centor">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

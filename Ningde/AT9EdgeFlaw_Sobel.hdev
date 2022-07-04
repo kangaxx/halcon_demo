@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image(Image, 'd:/Images/at9_0_9.jpg')</l>
+<c>//mean_image(Image, ImageMean, 5, 5)</c>
+<l>sobel_amp (Image, EdgeAmplitude,'x', 3)</l>
+<l>threshold (EdgeAmplitude, Region, 10, 255)</l>
+<l>connection(Region, Regions)</l>
+<l>dev_display (Image)</l>
+<l>dev_set_color ('red')</l>
+<l>dev_display (Region)</l>
+<l>dev_set_color ('blue')</l>
+<l>gen_contour_region_xld (Regions, Contours, 'border')</l>
+<l>count_obj(Regions, RegionsNum)</l>
+<l>for Index := 1 to RegionsNum by 1</l>
+<l>    select_obj(Regions, Regions_Selected,Index)</l>
+<l>    closing_circle(Regions_Selected, Regions_Selected, 1)</l>
+<l>    closing_circle(Regions_Selected, Regions_Selected, 2)</l>
+<c>    </c>
+<l>    gen_contour_region_xld (Regions_Selected, Contour, 'border')</l>
+<l>    dev_clear_window()</l>
+<l>    dev_display(Image)</l>
+<l>    dev_display(Contour)</l>
+<l>    get_contour_xld(Contour, rows, cols)</l>
+<l>    tuple_length(rows, rowNum)</l>
+<l>    tuple_length(cols, colNum)</l>
+<l>    if (rowNum != colNum)</l>
+<l>        stop()</l>
+<l>    else</l>
+<l>        area_center(Regions_Selected, Area, row, column)</l>
+<l>        dev_disp_text(Area + ' , ' + colNum, 'window', rows, cols, 'red', [], [])</l>
+<c>        //dev_disp_text(colNum, 'window', rows, cols, 'blue', [], [])</c>
+<l>    endif</l>
+<l>    stop()</l>
+<l>endfor </l>
+<l>dev_display(Contours)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

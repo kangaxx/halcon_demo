@@ -1,4 +1,4 @@
-﻿
+
 #include "HalconCpp.h"
 #include "HDevThread.h"
 #include <iostream> 

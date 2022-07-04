@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image (Image251, 'D:/Images/25_1.jpg')</l>
+<l>gen_rectangle1(ROI, 450, 334, 670, 1350)</l>
+<l>reduce_domain(Image251, ROI, ImageReduce)</l>
+<l>dev_open_window_fit_image (ImageReduce, 0, 0, -1, -1, WindowHandle)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>
