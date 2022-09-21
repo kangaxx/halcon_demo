@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>dev_clear_window()</l>
+<l>dev_open_window(0, 0, 400, 800, 'black', WindowHandle)</l>
+<l>#设置参数</l>
+<l>pi := 3.1415926535897932384626433832795</l>
+<l>image_left_name := 'D:/Images/xy_image_t2_at_0_1.jpg'</l>
+<l>image_right_name :=  'D:/Images/xy_image_t2_at_2_1.jpg'</l>
+<l>c0r1 := 0</l>
+<l>c0r2 := 2891</l>
+<l>c0c1 := 0</l>
+<l>c0c2 := 1543</l>
+<l>c2r1 := 0</l>
+<l>c2r2 := 1375</l>
+<l>c2c1 := 0</l>
+<l>c2c2 := 3127</l>
+<l>_c0BodyGray := 80</l>
+<l>#极耳一侧</l>
+<l>read_image (Image, image_left_name)</l>
+<l>get_image_size(Image, Width, Height)</l>
+<l>add_image(Image, Image, Image, 1.5, 0)</l>
+<l>stop()</l>
+<l>gen_rectangle1(Rectangle, c0r1, c0c1, c0r2, c0c2)</l>
+<l>stop()</l>
+<l>reduce_domain(Image, Rectangle, roi_image_1)</l>
+<l>reduce_domain(Image, Rectangle, roi_image_2)</l>
+<l>mean_image(roi_image_1, roi_image_1,3, 3)</l>
+<l>mean_image(roi_image_2, roi_image_2,3, 3)</l>
+<l>threshold(roi_image_1, Region, 0, _c0BodyGray)</l>
+<l>fill_up(Region, Region)</l>
+<l>fill_up(Region,RegionFillUp)</l>
+<l>#阴极没有 closing</l>
+<l>#closing_rectangle1(Region, Region, 5, 5)</l>
+<l>opening_rectangle1(Region, RegionOpening, 300, 600)</l>
+<l>connection(RegionOpening, ConnectedRegions)</l>
+<l>reduce_domain(roi_image_1, Rectangle, roi_image_1)</l>
+<l>select_shape_std(ConnectedRegions, SelectedRegions, 'max_area', 70)</l>
+<l>stop()</l>
+<l>difference(RegionFillUp, SelectedRegions, ear_region)</l>
+<l>opening_rectangle1(ear_region, ear_region, 20, 20)</l>
+<l>connection(ear_region, ear_region)</l>
+<l>reduce_domain(roi_image_1, Rectangle, roi_image_1)</l>
+<l>select_shape_std(ear_region, ear_region, 'max_area', 70)</l>
+<l>stop()</l>
+<c>*找到极片上边</c>
+<l>smallest_rectangle1(SelectedRegions,Row1, Column1, Row2, Column2)</l>
+<l>body_left := Column1</l>
+<l>gen_measure_rectangle2(Row1, Column1 + 170, pi * 0.5, 20, 50, Width, Height, 'bilinear', MeasureHandle)</l>
+<l>measure_pos(roi_image_1, MeasureHandle, 1, 10, 'all', 'all', RowEdge, ColumnEdge, Amplitude, Distance)</l>
+<l>reduce_domain(roi_image_1, Rectangle, roi_image_1)</l>
+<l>gen_cross_contour_xld(Cross, RowEdge, ColumnEdge, 52, 0.785398)</l>
+<l>stop()</l>
+<c>*找到极片下边</c>
+<c></c>
+<c></c>
+<l>#右侧相机</l>
+<l>read_image (Image, image_right_name)</l>
+<l>get_image_size(Image, Width, Height)</l>
+<l>add_image(Image, Image, ImageResult, 1.5, 0)</l>
+<l>stop()</l>
+<l>threshold(ImageResult, Region1, 0, 70)</l>
+<l>gen_rectangle1(Rectangle2, c2r1, c2c1, c2r2, c2c2)</l>
+<l>reduce_domain(Image, Rectangle2, ImageReduced)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>
