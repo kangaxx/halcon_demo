@@ -7,8 +7,8 @@
 <l>dev_open_window(0, 0, 400, 800, 'black', WindowHandle)</l>
 <l>#设置参数</l>
 <l>pi := 3.1415926535897932384626433832795</l>
-<l>image_left_name := 'D:/Images/xinyu_0923/xy_image_t1_at_0_2'</l>
-<l>image_right_name :=  'D:/Images/xinyu_0923/xy_image_t1_at_2_2'</l>
+<l>image_left_name := 'D:/Images/xinyu_0925/xy_image_t1_at_0_6'</l>
+<l>image_right_name :=  'D:/Images/xinyu_0925/xy_image_t1_at_2_6'</l>
 <l>c0r1 := 0</l>
 <l>c0r2 := 2650</l>
 <l>c0c1 := 0</l>
@@ -17,12 +17,12 @@
 <l>c2r2 := 1143</l>
 <l>c2c1 := 0</l>
 <l>c2c2 := 3127</l>
-<l>_c0BodyGray := 120</l>
-<l>_c2BodyGray := 50</l>
+<l>_c0BodyGray := 90</l>
+<l>_c2BodyGray := 95</l>
 <l>_c0EarGray := 250</l>
 <l>gray_c0 := 2500</l>
 <l>gray_beta := 0.15</l>
-<l>_image_add := 1.5</l>
+<l>_image_add := 0.8</l>
 <l>#极耳一侧</l>
 <l>read_image (Image, image_left_name)</l>
 <l>get_image_size(Image, Width, Height)</l>
